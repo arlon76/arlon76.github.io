@@ -63,6 +63,7 @@
 
 	===============================================================================
 */
+import { tag, toHtmlString } from '/web-application-plug-ins/html-extrapolator-001.js';
 export class Footsies /* (See Who Could Do It Better ) */ {
 	/*
 
