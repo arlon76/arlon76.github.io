@@ -137,7 +137,7 @@ export class Footsies /* (See Who Could Do It Better ) */ {
 	static injectCSS(){
 		const css = `
 			@import url('https://fonts.googleapis.com/css2?family=Sniglet:wght@800&family=Luxurious+Script:wght@400&family=Orbitron:wght@400&family=Black+Ops+One:wght@400&family=Cinzel:wght@700;900&display=swap');
-			@import url(footsies.css);
+			@import url(./footsies.css);
 		`;
 		const style=document.createElement("style");
 		style.textContent=css;
