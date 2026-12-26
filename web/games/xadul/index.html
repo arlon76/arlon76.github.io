@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script type="module" src="/web-application-plug-ins/html-extrapolator-001.js"></script>
+<title>GPU CSS XaDuL</title>
+<style>
+  
+  body {
+    background: #000;
+    color: #fff;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+  
+</style>
+</head>
+<body>
+
+<div class="game-container" id="game-container"></div>
+
+<script type="module">
+
+export class XaDuL{ /* dependencies: html extrapolator */
+
+	static cssInjected = false;
+	static injectCSS(){
+
+		const css = `
+
+	  :root {
+		--bg-color: #111;
+		--grid-color: #222;
+		--block-size: 30px;
+		--cols: 10;
+		--rows: 20;
+	  }
+
+	  .game-container {
+		display: flex;
+		gap: 20px;
+		background: #1e1e1e;
+		padding: 20px;
+		border-radius: 10px;
+		box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+	  }
+
+	  /* GPU-Accelerated Game Board */
+	  #board {
+		width: calc(var(--block-size) * var(--cols));
+		height: calc(var(--block-size) * var(--rows));
+		background-color: var(--grid-color);
+		position: relative;
+		overflow: hidden;
+		border: 2px solid #444;
+	  }
+
+	  /* XaDuL Blocks */
+	  .xadooten {
+		position: absolute;
+		width: var(--block-size);
+		height: var(--block-size);
+		box-sizing: border-box;
+		border: 1px solid rgba(0, 0, 0, 0.2);
+		/* GPU Acceleration and smooth rendering */
+		will-change: transform;
+		transform: translate3d(0, 0, 0);
+		transition: transform 0.1s linear;
+		transition: transform .12s cubic-bezier(.2,1.4,.4,1);
+		border-radius: 2px;
+		box-shadow: inset 1px 1px 0 rgba(255,255,255,0.3), inset -1px -1px 0 rgba(0,0,0,0.3);
+		z-index:1; /* to go above the matrix rain */
+	  }
+
+	  .i { /*	background-color: var(--xadul-variation-theme-category-pieces-i) */	/* #00f0f0; */ background: var(--xadul-variation-theme-category-pieces-i);}
+	  .j { /* background-color: #0000f0; */ 
+	  
+	  /* background: var(--xadul-variation-theme-category-pieces-j);  */
+	  
+	  background:linear-gradient(90deg, rgba(0, 255, 255, 1.5) 1%, transparent 5%), linear-gradient(180deg, rgba(0, 255, 255, 1.5) 1%, transparent 5%), linear-gradient(90deg, transparent 95%, rgba(0, 255, 255, 1) 95%), linear-gradient(180deg, transparent 95%, rgba(0, 255, 255, 1) 95%), linear-gradient(var(--gradient-angle), #00efff80 25%, #61ffd7ba 75%, #55336600 77%, #55336600 100%);
+	  
+	  animation: wave2 1s ease-in-out infinite alternate;
+	  }
+	  .l { /*background-color: #f0a000; */ background: var(--xadul-variation-theme-category-pieces-l);}
+	  .o { /* background-color: #f0f000; */ background: var(--xadul-variation-theme-category-pieces-o);}
+	  .s { /*background-color: #00f000;*/ background: var(--xadul-variation-theme-category-pieces-s); }
+	  .t { /*background-color: #a000f0; */ background: var(--xadul-variation-theme-category-pieces-t);}
+	  .z {	/* background-color: #f00000; */ background: var(--xadul-variation-theme-category-pieces-z);}
+
+
+
+@property --gradient-angle {
+  syntax: '<angle>';
+  initial-value: 5deg;
+  inherits: false;
+}
+
+
+
+@keyframes wave2 {
+  0% {
+    --gradient-angle: 5deg;
+  }
+  100% {
+    --gradient-angle: -5deg;
+  }
+}
+
+
+
+/* Water level idea
+.cup {
+  width: 150px;
+  height: 200px;
+  border: 4px solid #333;
+  border-radius: 0 0 20px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.water {
+  position: absolute;
+  top: 50%; /* Sets the water level to half-full */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #00bcd4;
+  animation: wave 2s infinite linear;
+}
+
+@keyframes wave {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+  100% { transform: translateY(0); }
+}
+*/
+
+
+	  .sidebar {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-start;
+		align-items: center;
+		min-width: 120px;
+	  }
+
+	  .score-box,.level-box,.preview-box {
+		font-size: 1.2rem;
+		margin-bottom: 20px;
+		text-align: center;
+	  }
+
+	  .controls {
+		font-size: 0.8rem;
+		color: #888;
+		line-height: 1.5;
+	  }
+	  
+	  
+	  .preview-box, #preview{
+	  position:relative;
+	  display: flex;
+	  justify-content: center; /* Centers horizontally */
+	  align-items: center;     /* Centers vertically */
+	  
+		flex-direction: column;
+	  }
+	  
+	  
+	  
+	  
+	  
+	  
+	  
+	  
+	  
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /*
+	.xadooten.clearing{
+
+		animation:xadulLineClear .18s ease-out forwards;
+
+	}
+
+	@keyframes xadulLineClear{
+
+		0%{
+
+			opacity:1;
+			filter:brightness(1);
+			transform:var(--blockTransform) scale(1);
+
+		}
+
+		30%{
+
+			opacity:1;
+			filter:brightness(5);
+			transform:var(--blockTransform) scale(1.25);
+
+		}
+
+		100%{
+
+			opacity:0;
+			filter:brightness(8);
+			transform:var(--blockTransform) scale(.05);
+
+		}
+
+	}
+	*/
+
+
+
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** V4, works Great:!:*** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /*
+	.xadooten.clearing{
+
+		animation:
+			xadulFlash .08s linear,
+			xadulBoom .22s ease-out forwards;
+
+	}
+
+	@keyframes xadulFlash{
+
+		from{filter:brightness(1);}
+		to{filter:brightness(10);}
+
+	}
+
+	@keyframes xadulBoom{
+
+		from{
+
+			opacity:1;
+			transform:var(--blockTransform) scale(1);
+
+		}
+
+		to{
+
+			opacity:0;
+			transform:var(--blockTransform) scale(1.6) rotate(180deg);
+
+		}
+
+	}
+	*/
+
+/**/
+	.xadooten.clearing:not(.water) {
+
+		animation:xadulBoom .18s ease-out forwards;
+
+		border:1px solid #fff7;
+
+
+		box-shadow:
+			0 0 3px #fff,
+			0 0 8px #ffff88,
+			0 0 16px #ffcc00,
+			0 0 26px #ff6600,
+			0 0 40px #ff2200;
+
+			/*
+			box-shadow: 0 0 3px #fff, 0 0 8px #88ffff, 0 0 16px #00ccff, 0 0 26px #0066ff, 0 0 40px #0022ff
+						*/
+		/* Flashes the glow and brightness instantly when clearing starts */
+		transition:
+			box-shadow .05s linear,
+			filter .05s linear;
+			
+		background:
+			radial-gradient(
+				circle at 35% 35%,
+				#ffffff 0%,
+				#fff7aa 18%,
+				#ffd000 40%,
+				#ff7a00 70%,
+				#cc0000 100%
+			)
+/* radial-gradient( circle at 35% 35%, #ffffff 0%, #e0f7ff 18%, #00bfff 40%, #0055ff 70%, #001188 100% );*/
+	}
+
+	.water.xadooten.clearing{
+
+		animation:xadulBoom .18s ease-out forwards;
+
+		border:1px solid #fff7;
+
+/*
+		box-shadow:
+			0 0 3px #fff,
+			0 0 8px #ffff88,
+			0 0 16px #ffcc00,
+			0 0 26px #ff6600,
+			0 0 40px #ff2200;
+			*/
+			
+			box-shadow: 0 0 3px #fff, 0 0 8px #88ffff, 0 0 16px #00ccff, 0 0 26px #0066ff, 0 0 40px #0022ff
+			
+		/* Flashes the glow and brightness instantly when clearing starts */
+		transition:
+			box-shadow .05s linear,
+			filter .05s linear;
+			
+		background:
+			/* radial-gradient(
+				circle at 35% 35%,
+				#ffffff 0%,
+				#fff7aa 18%,
+				#ffd000 40%,
+				#ff7a00 70%,
+				#cc0000 100%
+			)*/
+radial-gradient( circle at 35% 35%, #ffffff 0%, #e0f7ff 18%, #00bfff 40%, #0055ff 70%, #001188 100% );
+	}
+	@keyframes xadulBoom{
+
+		0%{
+
+			opacity:1;
+
+			transform:
+				var(--blockTransform)
+				rotate(0deg)
+				scale(1);
+
+			filter:brightness(1);
+
+		}
+
+		40%{
+
+			opacity:1;
+
+			transform:
+				var(--blockTransform)
+				rotate(150deg)
+				scale(1.35);
+
+			filter:brightness(2);
+
+		}
+
+		100%{
+
+			opacity:0;
+
+			transform:
+				var(--blockTransform)
+				rotate(540deg)
+				scale(.15);
+
+			filter:brightness(3);
+
+		}
+
+	}
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  
+	  #preview{
+		position:relative;
+		width:100px;
+		height:100px;
+	}
+
+	#preview .xadooten{
+		--block-size:20px;
+		width:20px;
+		height:20px;
+		left: 34px;
+	}
+
+
+	#preview{
+	  position:relative;
+	  display: flex;
+	  justify-content: center; /* Centers horizontally */
+	  align-items: center;     /* Centers vertically */
+	  
+		flex-direction: column;
+			padding-right: 26px;
+			padding-right: 3px;
+			padding-right:0px;
+			margin-left:-18px!important;
+		margin-top: -22px;
+	  }
+	  
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  
+	  
+	  .xadul-game-over{
+
+		position:absolute;
+		inset:0;
+
+		display:flex;
+		align-items:center;
+		justify-content:center;
+
+		backdrop-filter:blur(10px);
+
+		background:rgba(0,20,35,.45);
+
+		z-index:10000;
+
+	}
+
+	.xadul-game-over-panel{
+
+		min-width:760px;
+		max-width:92%;
+
+		padding:34px;
+
+		border:3px solid #00eaff;
+
+		border-radius:22px;
+
+		background:rgba(0,40,60,.35);
+
+		backdrop-filter:blur(18px);
+
+		box-shadow:
+			0 0 8px #00eaff,
+			0 0 20px #00eaff,
+			inset 0 0 0 3px rgba(0,255,255,.30),
+			inset 0 0 30px rgba(0,255,255,.18);
+
+		position:relative;
+
+	}
+
+	.xadul-game-over-panel::after{
+
+		content:"";
+
+		position:absolute;
+
+		inset:10px;
+
+		border:2px solid rgba(0,255,255,.75);
+
+		border-radius:16px;
+
+		pointer-events:none;
+
+		box-shadow:
+			0 0 18px #00ffff;
+
+	}
+
+	.xadul-game-over-title{
+
+		text-align:center;
+
+		font:700 44px Orbitron,sans-serif;
+
+		color:#9dfdff;
+
+		letter-spacing:.15em;
+
+		text-shadow:
+			0 0 10px cyan,
+			0 0 28px cyan;
+
+	}
+
+	.xadul-game-over-subtitle{
+
+		margin:12px 0 28px;
+
+		text-align:center;
+
+		color:#b8ffff;
+
+		font-size:18px;
+
+	}
+
+	.xadul-game-over-players{
+
+		display:flex;
+
+		align-items:stretch;
+
+		justify-content:center;
+
+		gap:28px;
+
+	}
+
+	.xadul-game-over-player{
+
+		flex:1;
+
+		text-align:center;
+
+		color:white;
+
+		padding:18px;
+
+	}
+
+	.xadul-game-over-avatar{
+
+		width:110px;
+
+		height:110px;
+
+		border-radius:50%;
+
+		object-fit:cover;
+
+		border:3px solid #00ffff;
+
+		box-shadow:
+			0 0 14px cyan,
+			0 0 36px cyan;
+
+		margin-bottom:14px;
+
+	}
+
+	.xadul-game-over-name{
+
+		font:700 26px Orbitron,sans-serif;
+
+		margin-bottom:18px;
+
+		color:#fff;
+
+	}
+
+	.xadul-game-over-score,
+	.xadul-game-over-level,
+	.xadul-game-over-lines,
+	.xadul-game-over-time{
+
+		margin:8px 0;
+
+		font-size:20px;
+
+		text-shadow:0 0 8px cyan;
+
+	}
+
+	.xadul-game-over-vs{
+
+		width:1px;
+
+		background:linear-gradient(
+			transparent,
+			cyan,
+			white,
+			cyan,
+			transparent
+		);
+
+		position:relative;
+
+		box-shadow:0 0 18px cyan;
+
+	}
+
+	.xadul-game-over-vs::before{
+
+		content:"VS.";
+
+		position:absolute;
+
+		top:50%;
+
+		left:50%;
+
+		transform:translate(-50%,-50%);
+
+		padding:10px 16px;
+
+		border-radius:999px;
+
+		background:#001c26;
+
+		color:white;
+
+		font:700 24px Orbitron,sans-serif;
+
+		text-shadow:0 0 12px cyan;
+
+		border:2px solid cyan;
+
+		box-shadow:
+			0 0 16px cyan;
+
+	}
+
+	.xadul-game-over-footer{
+
+		margin-top:30px;
+
+		text-align:center;
+
+		font:700 22px Orbitron,sans-serif;
+
+		color:#9fffff;
+
+		text-shadow:
+			0 0 8px cyan,
+			0 0 20px cyan;
+
+	}
+
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  
+	  
+	  .ghostGHOSTY-GHOST-DIM-GREAT{
+
+		opacity:.18;/* Does work  */ 
+
+		pointer-events:none;/* I don't know what this is for, touch screens?  */ 
+	/* border:3px solid aqua;*/ /* Does work  */ 
+	/* border-image:linear-gradient(0deg, #7a0010 0%, #da1f05 30%, #f33c04 55%, #fe650d 75%, #ffc11f 100%) 1!important; */ /* Not working, with and without the !important*/
+	/* background:linear-gradient(0deg, #7a0010 0%, #da1f05 30%, #f33c04 55%, #fe650d 75%, #ffc11f 100%) !important; */ /* Not working, with and without the !important*/
+
+	/*
+	border:2px solid #66ffff;
+
+	box-shadow:
+		0 0 4px #7ff,
+		0 0 10px cyan,
+		inset 0 0 6px rgba(255,255,255,.4);
+		*/
+		
+		background:rgba(0,255,255,.05);
+
+	/*
+	border:2px solid #6ff;
+
+	box-shadow:
+		0 0 6px #0ff,
+		0 0 18px #0ff,
+		inset 0 0 8px rgba(255,255,255,.25);
+	*/
+
+
+	box-shadow:
+		0 0 4px #0ff,
+		0 0 82px #0ff,
+		inset 0 0 8px rgba(255,255,255,.25);
+	}
+
+	/*
+
+	@keyframes ghostPulse{
+
+		0%,100%{
+
+			opacity:.18;
+			filter:brightness(1);
+
+		}
+
+		50%{
+
+			opacity:.28;
+			filter:brightness(1.3);
+
+		}
+
+	}
+
+	.ghostPulsing-sort-of-dumb-but-works{
+
+		animation:ghostPulse 1.8s ease-in-out infinite;
+
+	}
+	*/
+
+	.ghostGlass{ /* Glass Hologram */ background:rgba(0,255,255,.05);
+
+	border:2px solid #7ff;
+
+	box-shadow:
+		0 0 3px #7ff,
+		0 0 12px #0ff,
+		inset 0 0 10px rgba(255,255,255,.18);
+
+	backdrop-filter:blur(2px);}
+	.ghostLASER{ /* Laser Outline */ background:transparent;
+
+	border:2px solid #66ffff;
+
+	box-shadow:
+		0 0 2px #fff,
+		0 0 5px #0ff,
+		0 0 14px #0ff;}
+	.ghostBRIGHTSHARP{ /* Electric BIGHT AND SHARP LOOKS GOOD  */ background:rgba(0,255,255,.08);
+
+	border:1px solid white;
+
+	box-shadow:
+		0 0 3px white,
+		0 0 8px cyan,
+		0 0 18px cyan,
+		0 0 32px #66ffff,
+		inset 0 0 6px rgba(255,255,255,.4);}
+	.ghostBlueprint{ /* Blueprint - TEXTURED SUPER BRIGHT TRON - LOOKS GREAT - TOP FAV */ background: /* FAV FAV FAV FAV FAV FAV FAV FAV FAV FAV FAV FAV FAV FAV FAV FAV FAV */
+		repeating-linear-gradient(
+			45deg,
+			rgba(255,255,255,.04) 0 2px,
+			transparent 2px 5px
+		);
+
+	border:1px solid #6ff;
+
+	box-shadow:
+		0 0 10px #0ff;}
+	.ghostBRIGHT{ /* Volumetric - super bright tron - one of my favs */
+	background:
+		radial-gradient(
+			circle at center,
+			rgba(255,255,255,.18),
+			rgba(0,255,255,.05) 60%,
+			transparent 100%
+		);
+
+	border:1px solid #aff;
+
+	box-shadow:
+		0 0 6px #0ff,
+		0 0 20px #0ff,
+		inset 0 0 14px rgba(255,255,255,.3);
+		}
+
+
+
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	.ghostX{ /* Wireframe - Just the edges, no fill.*/
+	background:transparent;
+
+	border:1px solid #8ff;
+
+	box-shadow:
+		0 0 4px #0ff,
+		0 0 12px #0ff;
+		}
+	.ghostX{ /* CRT Scanlines - Very "1980s computer monitor." */
+	background:
+		repeating-linear-gradient(
+			180deg,
+			rgba(255,255,255,.10) 0 1px,
+			transparent 1px 3px
+		);
+
+	border:1px solid #6ff;
+
+	box-shadow:
+		0 0 8px #0ff;
+		}
+	.ghostX{ /* Hex Energy- Kind of an energy shield look. */background:
+		radial-gradient(circle at center, rgba(255,255,255,.15), transparent 70%),
+		repeating-linear-gradient(
+			60deg,
+			rgba(0,255,255,.06) 0 2px,
+			transparent 2px 6px
+		);
+
+	border:1px solid #7ff;
+
+	box-shadow:
+		0 0 10px #0ff;}
+	.ghostX{ /* Ice Crystal - Feels frozen instead of electronic. */background:
+		linear-gradient(
+			135deg,
+			rgba(255,255,255,.20),
+			rgba(180,255,255,.05),
+			transparent
+		);
+
+	border:1px solid #cff;
+
+	box-shadow:
+		0 0 4px white,
+		0 0 16px #8ff;}
+	.ghost{ /* Neon Grid - Like a tiny Tron floor tile. */background: /* STELLAR STELLAR STELLAR STELLAR STELLAR STELLAR STELLAR STELLAR STELLAR STELLAR STELLAR STELLAR NEON GRID */
+		linear-gradient(rgba(0,255,255,.10),rgba(0,255,255,.10)),
+		repeating-linear-gradient(
+			0deg,
+			transparent 0 6px,
+			rgba(0,255,255,.15) 6px 7px
+		),
+		repeating-linear-gradient(
+			90deg,
+			transparent 0 6px,
+			rgba(0,255,255,.15) 6px 7px
+		);
+
+	border:1px solid #6ff;
+
+	box-shadow:
+		0 0 8px #0ff;}
+		
+		
+		.ghostCARBONFIBER{  /* CARBONFIBER */
+		
+		  /* Base background color */
+	  background-color: #151515;
+	  
+	  /* Overlapping linear gradients to create the weave */
+	  background-image: 
+		linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%, #111),
+		linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%, #111),
+		linear-gradient(45deg, #222 25%, transparent 25%, transparent 75%, #222 75%, #222),
+		linear-gradient(45deg, #222 25%, transparent 25%, transparent 75%, #222 75%, #222);
+	  
+	  /* Defining the pattern grid size */
+	  background-size: 8px 8px;
+	  
+	  /* Offsetting gradients to align the repeating tiles */
+	  background-position: 0 0, 4px 4px, 2px 2px, 6px 6px;
+	  
+	  }
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  
+	  #preview,
+	#preview2,
+	#preview3,
+	#preview4,
+	#preview5{
+
+		position:relative;
+
+		width:120px;
+		height:72px;
+
+		margin:0 auto 12px;
+
+		overflow:visible;
+	margin-left:-5px;
+	padding-left:8px;
+	}
+	#preview{
+	margin-left:-5px;
+	padding-left:0px;
+	}
+	#preview{
+
+		height:96px;
+
+		transform:scale(1.2);
+
+		transform-origin:top center;
+
+		margin-bottom:24px;
+		margin-bottom:17px;
+		margin-top:-19px;
+
+	}
+
+
+	#preview-box{
+
+		display:flex;
+
+		flex-direction:column;
+
+		align-items:center;
+
+		gap:12px;
+		gap:6px;
+
+	}
+	#preview{
+		opacity:1;
+	}
+
+	#preview2{
+		opacity:.85;
+		
+		--block-size:20px;
+
+	left:15px;
+	top:15px;
+	}
+
+	#preview3{
+		opacity:.70;
+		
+		--block-size:20px;
+
+	left:15px;
+	top:15px;
+	}
+
+	#preview4{
+		opacity:.55;
+		
+		--block-size:20px;
+
+	left:15px;
+	top:15px;
+	}
+
+	#preview5{
+		opacity:.40;
+		
+		--block-size:20px;
+
+
+	left:15px;
+	top:15px;
+	}
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  
+	  .stats{
+
+		display:flex;
+
+		justify-content:space-around;
+
+		align-items:center;
+
+		gap:24px;
+
+		margin-bottom:20px;
+
+	}
+	.preview-title{
+	margin-top: -30px;
+		margin-bottom: -20px;
+	}
+
+
+
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** Gorgeous *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /*
+	  .rotateFlash{
+
+		background:
+			linear-gradient(rgba(0,255,255,.10),rgba(0,255,255,.10)),
+			repeating-linear-gradient(
+				0deg,
+				transparent 0 6px,
+				rgba(0,255,255,.15) 6px 7px
+			),
+			repeating-linear-gradient(
+				90deg,
+				transparent 0 6px,
+				rgba(0,255,255,.15) 6px 7px
+			);
+
+		border:1px solid #6ff;
+
+		box-shadow:
+			0 0 8px #0ff;
+
+	}
+	*/
+	.rotateFlash{
+
+		animation:rotateFlash .10s linear;
+
+	}
+
+	@keyframes rotateFlash{
+
+		0%{
+
+			background:
+				linear-gradient(rgba(0,255,255,.10),rgba(0,255,255,.10)),
+				repeating-linear-gradient(
+					0deg,
+					transparent 0 6px,
+					rgba(0,255,255,.15) 6px 7px
+				),
+				repeating-linear-gradient(
+					90deg,
+					transparent 0 6px,
+					rgba(0,255,255,.15) 6px 7px
+				);
+
+			border:1px solid #6ff;
+
+			box-shadow:
+				0 0 8px #0ff;
+
+		}
+
+		100%{
+
+			background:none;
+
+			border-color:transparent;
+
+			box-shadow:none;
+
+		}
+
+	}
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /*
+	  
+	  
+css forest gradient brown green
+
+
+To create a forest-themed brown and green gradient in CSS, use the background: linear-gradient() property with organic earth tones. 
+
+Here are the best CSS forest gradient presets ready to copy and paste into your project:
+Deep Canopy (Dark & Moody)
+This choice blends deep moss green into a dark wood brown, perfect for dark-themed headers or cards.
+background: linear-gradient(135deg, #1b3322 0%, #2f2519 100%);
+Sunlit Woodland (Vibrant & Warm)
+This option mimics sunlight hitting the forest floor, utilizing a rich forest green transitioning into a warm hazelnut brown.
+background: linear-gradient(to right, #2d5a27, #8c6239);
+Mossy Bark (3-Color Smooth Blend)
+Adding a transition color in the middle prevents the gradient from looking muddy. This palette moves from fresh pine to soft moss, ending in a rich tree-trunk brown. 
+
+
+background: linear-gradient(180deg, #1e4620 0%, #556b2f 50%, #4a3b32 100%);
+Earthy Mist (Muted & Aesthetic)
+A softer, desaturated option that provides high text contrast for modern minimalist interfaces.
+background: linear-gradient(45deg, #3d4a3e, #6e6053);
+Use code with caution.
+
+
+	  */
+#board{  background-color: #131313;
+  background-image: 
+    linear-gradient(27deg, #151515 5px, transparent 5px), 
+    linear-gradient(207deg, #151515 5px, transparent 5px), 
+    linear-gradient(27deg, #222 5px, transparent 5px), 
+    linear-gradient(207deg, #222 5px, transparent 5px), 
+    linear-gradient(90deg, #1b1b1b 10px, transparent 10px), 
+    linear-gradient(#1d1d1d 25%, #1a1a1a 25%, #1a1a1a 50%, transparent 50%, transparent 75%, #242424 75%, #242424);
+  background-position: 0 5px, 10px 0, 0 10px, 10px 5px, 0 0, 0 0;
+  background-size: 20px 20px;}
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+	  /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+
+
+		`;
+
+
+		const style=document.createElement("style");
+
+		style.textContent=css;
+
+		document.head.appendChild(style);
+
+	}
+    static defaults = {
+        width: 500
+        ,height: 700
+		,pieces_001:{
+			colors:{
+				backgrounds:{
+					shapes:{
+						 i:'#00f0f0'
+						,z:'#f00000'
+						,l:'#f0a000'
+						,s:'#00f000'
+						,t:'#a000f0'
+						,j:'#0000f0'
+						,o:'#f0f000'
+					}
+				}
+			}
+		}
+    };
+	
+  static COLS = 10;
+  static ROWS = 20;
+  static BLOCK_SIZE = 30;
+  
+	    merge(a,b){
+
+        return structuredClone({
+
+            ...a,
+
+            ...b,
+
+            theme:{
+                ...a.theme,
+                ...(b.theme||{})
+            },
+
+            assets:{
+                ...a.assets,
+                ...(b.assets||{})
+            },
+
+            score:{
+                ...a.score,
+                ...(b.score||{})
+            },
+
+            explosions:{
+                ...a.explosions,
+                ...(b.explosions||{})
+            }
+
+        });
+
+    }
+
+constructor(options={}){
+
+		let temp=null;
+		if(Object.hasOwn(options,'onScore')){temp=options.onScore;options.onScore=null;}
+		
+        this.cfg=this.merge(XaDuL.defaults,options);
+		if(temp!=null)this.cfg.onScore=temp;
+        this.root=document.querySelector(this.cfg.selector);
+
+        if(!this.root)
+            throw "XaDuL: selector not found.";
+
+        if(!XaDuL.cssInjected){
+
+            XaDuL.injectCSS();
+            XaDuL.cssInjected=true;
+
+        }
+
+
+		// debugger;
+
+        this.score=0;
+        this.buildDOM();
+		
+	  const boardElement = document.getElementById('board');
+	  this.boardElement=boardElement;
+	  const scoreElement = document.getElementById('score');
+		this.root.style.setProperty('--xadul-variation-theme-category-pieces-i', this.cfg.pieces_001.colors.backgrounds.shapes.i);
+		this.root.style.setProperty('--xadul-variation-theme-category-pieces-z', this.cfg.pieces_001.colors.backgrounds.shapes.z);
+		this.root.style.setProperty('--xadul-variation-theme-category-pieces-s', this.cfg.pieces_001.colors.backgrounds.shapes.s);
+		this.root.style.setProperty('--xadul-variation-theme-category-pieces-l', this.cfg.pieces_001.colors.backgrounds.shapes.l);
+		this.root.style.setProperty('--xadul-variation-theme-category-pieces-t', this.cfg.pieces_001.colors.backgrounds.shapes.t);
+		this.root.style.setProperty('--xadul-variation-theme-category-pieces-j', this.cfg.pieces_001.colors.backgrounds.shapes.j);
+		this.root.style.setProperty('--xadul-variation-theme-category-pieces-o', this.cfg.pieces_001.colors.backgrounds.shapes.o);
+        this.installInput();
+
+        this.start();
+		
+  let grid = Array(XaDuL.ROWS).fill(null).map(() => Array(XaDuL.COLS).fill(0));
+  let score = 0;
+  let currentPiece = null;
+  let gameInterval = null;
+  let isGameOver = false;
+  let reservePiece= null;
+  let reservePieces = [];
+  let lines = 0;
+
+const LEVEL_SPEEDS = [
+    1000, // 0-9
+     900, // 10-19
+     800, // 20-29
+     700,
+     600,
+     500,
+     420,
+     340,
+     280,
+     220,
+     180,
+     150,
+     120
+];
+class XaDuLRandomizer {
+  constructor() {
+    // The 7 standard XaDuL pieces
+    this.pieces = [0,1,2,3,4,5,6]; // ['i', 'j', 'l', 'o', 's', 't', 'z']; // ['I', 'J', 'L', 'O', 'S', 'T', 'Z'];
+    this.bag = [];
+  }
+
+  // Refill and shuffle the bag using the Fisher-Yates algorithm
+  generateBag() {
+    const newBag = [...this.pieces];
+    
+    for (let i = newBag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [newBag[i], newBag[j]] = [newBag[j], newBag[i]];
+    }
+    
+    this.bag = newBag;
+  }
+
+  // Get the next piece
+  getNextPiece() {
+    if (this.bag.length === 0) {
+      this.generateBag();
+    }
+    return this.bag.pop();
+  }
+}
+let randomizer = new XaDuLRandomizer();
+// console.log(randomizer.getNextPiece());
+  const SHAPES = [
+    [  [0,0,0,0],
+  [1,1,1,1],
+  [0,0,0,0],
+  [0,0,0,0]], // I I was [1, 1, 1, 1] but that rotates wrong - this is fine
+    [[2, 0, 0], [2, 2, 2]], // J
+    [[0, 0, 3], [3, 3, 3]], // L
+    [[4, 4], [4, 4]], // O
+    [[0, 5, 5], [5, 5, 0]], // S
+    [[0, 6, 0], [6, 6, 6]], // T
+    [[7, 7, 0], [0, 7, 7]] // Z
+  ];
+  class Piece {
+    constructor(shapeMatrix) {
+      this.shape = shapeMatrix;
+      this.x = Math.floor((XaDuL.COLS - this.shape[0].length) / 2);
+      this.y = 0;
+      this.elementIds = [];
+	  this.ghostElements = [];
+
+    }
+
+		updateGhostBlockPosition(block,r,c,
+        ghostY){
+
+		const xPos=(this.x+c)*XaDuL.BLOCK_SIZE;
+		const yPos=(ghostY+r)*XaDuL.BLOCK_SIZE;
+
+		block.style.transform=
+			`translate3d(${xPos}px,${yPos}px,0)`;
+
+		block.style.setProperty(
+			"--blockTransform",
+			block.style.transform
+		);
+
+	}
+	clearGhost(){
+      // Remove old DOM elements for this piece
+	  this.ghostElements.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+      });
+      this.ghostElements = [];	
+	}
+	drawGhost() {
+
+
+	  this.clearGhost();
+const ghostY=this.getGhostY();
+      // Create new DOM elements for each block
+      for (let r = 0; r < this.shape.length; r++) {
+        for (let c = 0; c < this.shape[r].length; c++) {
+          if (this.shape[r][c]) {
+            const block = document.createElement('div');
+            block.classList.add('xadooten',"ghost");
+            
+            // Map shape number to CSS class
+            const typeMap = ['i', 'j', 'l', 'o', 's', 't', 'z'];
+            block.classList.add(typeMap[this.shape[r][c] - 1]);
+            
+            const id = `block-${Math.random().toString(36).substr(2, 9)}`;
+            block.id = id;
+            this.ghostElements.push(id);
+            // this.ghostElements.push(block);
+            
+            boardElement.appendChild(block);
+            this.updateGhostBlockPosition(block, r, c,
+        ghostY);
+          }
+        }
+      }}
+    draw() {
+      // Remove old DOM elements for this piece
+      this.elementIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+      });
+      this.elementIds = [];
+
+      // Create new DOM elements for each block
+      for (let r = 0; r < this.shape.length; r++) {
+        for (let c = 0; c < this.shape[r].length; c++) {
+          if (this.shape[r][c]) {
+            const block = document.createElement('div');
+            block.classList.add('xadooten');
+            // Map shape number to CSS class
+            const typeMap = ['i', 'j', 'l', 'o', 's', 't', 'z'];
+            // block.classList.add(typeMap[this.shape[r][c] - 1]);
+            applyPieceAppearance(
+				block,
+				typeMap[this.shape[r][c] - 1]
+			);
+            
+            const id = `block-${Math.random().toString(36).substr(2, 9)}`;
+            block.id = id;
+            this.elementIds.push(id);
+            
+            boardElement.appendChild(block);
+            this.updateBlockPosition(block, r, c);
+          }
+        }
+      }
+	  this.drawGhost();
+    }
+
+    updateBlockPosition(block, r, c) {
+      // GPU Optimized translation using CSS 3D transforms
+      const xPos = (this.x + c) * XaDuL.BLOCK_SIZE;
+      const yPos = (this.y + r) * XaDuL.BLOCK_SIZE;
+	  
+      block.style.transform = `translate3d(${xPos}px, ${yPos}px, 0)`;
+	  block.style.setProperty("--blockTransform", block.style.transform);
+	 /* const t =
+    `translate3d(${x}px,${y}px,0)`;
+block.style.setProperty("--blockTransform", t);
+block.style.transform = t;
+*/
+
+    }
+
+    move(dx, dy) {
+      this.x += dx;
+      this.y += dy;
+      this.render();
+    }
+
+    render() {
+      let index = 0;
+      for (let r = 0; r < this.shape.length; r++) {
+        for (let c = 0; c < this.shape[r].length; c++) {
+          if (this.shape[r][c]) {
+            const block = document.getElementById(this.elementIds[index]);
+            if (block) this.updateBlockPosition(block, r, c);
+            index++;
+          }
+        }
+      }
+	  this.drawGhost();
+    }
+
+    rotate() {
+      const originalShape = this.shape;
+      this.shape = this.shape[0].map((val, index) => this.shape.map(row => row[index]).reverse());
+      if (this.collision()) {
+        this.shape = originalShape;
+      }
+      this.render();
+	  this.elementIds.forEach(id=>{
+
+    const el=document.getElementById(id);
+
+    if(!el) return;
+/*
+    el.classList.add("rotateFlash");
+
+    setTimeout(()=>{
+
+        el.classList.remove("rotateFlash");
+
+    },80); */
+	
+if(el.classList.contains('j')){}else{}
+el.classList.remove("rotateFlash");
+void el.offsetWidth;
+el.classList.add("rotateFlash");
+// setTimeout(()=>{el.classList.remove("rotateFlash");},250)
+el.addEventListener("animationend", function handler(e) {
+    if (e.animationName === "rotateFlash") {
+        el.classList.remove("rotateFlash");
+        el.removeEventListener("animationend", handler);
+    }
+});
+	/*
+	😂 This is just a rough finishing touch, not a generalized routine:
+if (!el.classList.contains("j")) {
+    el.classList.remove("rotateFlash");
+    void el.offsetWidth;
+    el.classList.add("rotateFlash");
+}
+
+*/
+});
+
+    }
+
+    collision1() {
+      for (let r = 0; r < this.shape.length; r++) {
+        for (let c = 0; c < this.shape[r].length; c++) {
+          if (this.shape[r][c]) {
+            let newX = this.x + c;
+            let newY = this.y + r;
+            if (newX < 0 || newX >= XaDuL.COLS || newY >= XaDuL.ROWS) return true;
+            if (newY >= 0 && grid[newY][newX]) return true;
+          }
+        }
+      }
+      return false;
+    }
+	collision(){
+		return this.collisionAt(this.x,this.y);
+	}
+    collisionAt(someX,someY) {
+      for (let r = 0; r < this.shape.length; r++) {
+        for (let c = 0; c < this.shape[r].length; c++) {
+          if (this.shape[r][c]) {
+            let newX = someX + c;
+            let newY = someY + r;
+            if (newX < 0 || newX >= XaDuL.COLS || newY >= XaDuL.ROWS) return true;
+            if (newY >= 0 && grid[newY][newX]) return true;
+          }
+        }
+      }
+      return false;
+    }
+getGhostY(){
+
+    let y=this.y;
+
+    while(!this.collisionAt(this.x,y+1)){
+        y++;
+    }
+
+    return y;
+
+}
+
+
+	
+	
+	
+	
+	lock() {
+this.clearGhost();
+    for (let r = 0; r < this.shape.length; r++) {
+
+        for (let c = 0; c < this.shape[r].length; c++) {
+
+            if (this.shape[r][c]) {
+
+                const gridY = this.y + r;
+                const gridX = this.x + c;
+
+                if (
+                    gridY >= 0 &&
+                    gridY < XaDuL.ROWS &&
+                    gridX >= 0 &&
+                    gridX < XaDuL.COLS
+                ) {
+
+                    grid[gridY][gridX] = this.shape[r][c];
+
+                }
+            }
+        }
+    }
+
+
+    // DOM promotion
+	if(false){
+    this.elementIds.forEach(id=>{
+
+        const el=document.getElementById(id);
+
+        if(el){
+			el.classList.add("board-block");
+			
+			
+			
+			//             const t=`translate3d(${c*XaDuL.BLOCK_SIZE}px,${r*XaDuL.BLOCK_SIZE}px,0)`;
+
+            // el.style.setProperty("--blockTransform",t);
+            // el.style.transform=t;
+			
+			// el.style.setProperty( /* Dissolving rows */
+			// 	"--blockTransform",
+			 //	el.style.transform
+			// );
+        }
+    });
+}
+let index = 0;
+
+for (let r = 0; r < this.shape.length; r++) {
+
+    for (let c = 0; c < this.shape[r].length; c++) {
+
+        if (!this.shape[r][c]) continue;
+
+        const el = document.getElementById(this.elementIds[index++]);
+
+        if (!el) continue;
+
+        el.classList.add("board-block");
+
+        el.dataset.row = this.y + r;
+        el.dataset.col = this.x + c;
+
+        // anything else that identifies a settled block
+    }
+}
+
+}
+
+
+  }
+function displayLevel(){
+
+    const level=document.getElementById("level");
+
+    level.innerHTML="";
+level.textContent=Math.floor(lines / 10);
+	
+}
+function drawOtherPreviews(){
+function drawPreview2Generic(piece,index){ /* To be unified with main one */
+
+    const preview=document.getElementById("preview"+(index+1 /* just how I did it, preview2,3,4,5 are the ids*/));
+
+    preview.innerHTML="";
+
+    // if(!reservePiece) return; // better be
+
+    // const shape=reservePiece.shape;
+    const shape=piece.shape;
+
+    for(let r=0;r<shape.length;r++){
+
+        for(let c=0;c<shape[r].length;c++){
+
+            if(shape[r][c]){
+
+                const block=document.createElement("div");
+
+                block.classList.add("xadooten");
+
+                const typeMap=['i','j','l','o','s','t','z'];
+
+                block.classList.add(
+                    typeMap[shape[r][c]-1]
+                );
+
+                block.style.transform =
+                    `translate3d(${c*20}px,${r*20}px,0)
+					
+					
+					`;
+
+				// block.style.offsetY=index*90; // multiple-previews only
+
+                preview.appendChild(block);
+
+            }
+
+        }
+
+    }
+
+}
+
+	reservePieces.forEach((piece,index)=>{
+
+		if(index > 0 /* why not render the first one separate */)drawPreview2Generic(piece,index);
+
+	});
+
+}
+function drawPreview(){  /* To be unified with generalized one inside drawOtherPreviews */
+
+    const preview=document.getElementById("preview");
+
+    preview.innerHTML="";
+
+    if(!reservePiece) return;
+
+    const shape=reservePiece.shape;
+
+    for(let r=0;r<shape.length;r++){
+
+        for(let c=0;c<shape[r].length;c++){
+
+            if(shape[r][c]){
+
+                const block=document.createElement("div");
+
+                block.classList.add("xadooten");
+
+                const typeMap=['i','j','l','o','s','t','z'];
+
+                block.classList.add(
+                    typeMap[shape[r][c]-1]
+                );
+
+                block.style.transform =
+                    `translate3d(${c*20}px,${r*20}px,0)`;
+
+                preview.appendChild(block);
+
+            }
+
+        }
+
+    }
+
+}
+  function spawnPiece1beforeRandomizer() {
+    const randomIndex = Math.floor(Math.random() * SHAPES.length);
+    // currentPiece = new Piece(SHAPES[randomIndex]);
+	
+	if (reservePiece === null) {
+		currentPiece = new Piece(
+			SHAPES[randomIndex].map(row => [...row])
+		);	
+	}
+	else{
+		currentPiece = reservePiece
+	}
+	reservePiece = new Piece(
+		SHAPES[randomIndex].map(row => [...row])
+	);
+	drawPreview();	
+    if (currentPiece.collision()) {
+      isGameOver = true;
+      alert('Game Over!');
+      clearInterval(gameInterval);
+    } else {
+      currentPiece.draw();
+    }
+  }
+
+
+function XspawnPieceToMultiplePreview() {
+	// debugger;
+	// console.trace();
+    let nextIndex=randomizer.getNextPiece();
+	// console.log(nextIndex);
+    if (reservePiece === null) {
+
+        currentPiece = new Piece(
+            SHAPES[nextIndex].map(row => [...row])
+        );
+
+    }
+    else {
+
+        currentPiece = reservePiece;
+
+    }
+
+	let iP=randomizer.getNextPiece();
+	// debugger;
+	// console.log(iP);
+	// console.log(SHAPES);
+	let shapeGotten=SHAPES[iP];
+	// console.log(structuredClone(shapeGotten));
+	
+    reservePiece = new Piece(
+        shapeGotten.map(row =>{
+			// console.log(row);
+		return [...row];})
+    );
+
+    drawPreview();
+	displayLevel();
+
+    if (currentPiece.collision()) {
+
+        isGameOver=true;
+        // alert('Game Over!'); // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // alert is here <============
+		
+		function showGameOver(players){
+/*
+
+Programmatically dispell modal
+
+Give it a class and keep it simple.
+
+When you create it:
+
+tag.div({
+    to:boardElement,
+    class:"xadul-game-over"
+}, ...);
+
+Then, whenever you want to dismiss it:
+
+const overlay = boardElement.querySelector(".xadul-game-over");
+
+if (overlay) {
+    overlay.remove();
+}
+
+Or wrap it in a helper:
+
+dismissGameOver(){
+
+    this.boardElement
+        .querySelector(".xadul-game-over")
+        ?.remove();
+
+}
+
+If this is not in a class:
+
+function dismissGameOver(){
+
+    boardElement
+        .querySelector(".xadul-game-over")
+        ?.remove();
+
+}
+
+
+When your external reset button comes along, it becomes one line:
+
+xadul.dismissGameOver();
+
+Followed by your reset/start-game logic, keeping the overlay lifecycle encapsulated with the game instead of making any external code know about CSS classes or DOM structure
+*/
+let where = document.getElementById('game-container');
+	
+	function dismissGameOver(){
+
+    where
+        .querySelector(".xadul-game-over")
+        ?.remove();
+
+
+
+function restartGame(){
+
+    clearInterval(gameInterval);
+
+    grid = Array(XaDuL.ROWS)
+        .fill(null)
+        .map(() => Array(XaDuL.COLS).fill(0));
+
+    score = 0;
+    lines = 0;
+
+    currentPiece = null;
+    reservePiece = null;
+
+    isGameOver = false;
+
+    scoreElement.textContent = score;
+
+    displayLevel();
+
+    boardElement
+        .querySelector(".xadul-game-over")
+        ?.remove();
+
+    document
+        .querySelectorAll(".xadooten")
+        .forEach(el => el.remove());
+
+    spawnPiece();
+
+    updateGravity();
+
+}
+restartGame();
+}
+window.dismissGameOver=dismissGameOver;
+
+
+tag.div(
+        {
+            to:where,
+            class:"xadul-game-over"
+			,onclick:'dismissGameOver();return false;'
+        },
+
+        tag.div(
+            {
+                class:"xadul-game-over-panel"
+            },
+
+            tag.div(
+                {
+                    class:"xadul-game-over-title"
+                },
+                "🎮 💥 GAME OVER 💥 👾"
+            ),
+
+            tag.div(
+                {
+                    class:"xadul-game-over-subtitle"
+                },
+                "✨ The Blocks Have Fallen ✨"
+            ),
+
+            tag.div(
+                {
+                    class:"xadul-game-over-players"
+                },
+
+                ...players.flatMap((player,index)=>([
+                    ...(index?[
+                        tag.div(
+                            {class:"xadul-game-over-vs"},
+                            "VS."
+                        )
+                    ]:[]),
+
+                    tag.div(
+                        {
+                            class:"xadul-game-over-player"
+                        },
+
+                        tag.img({
+                            class:"xadul-game-over-avatar",
+                            src:player.image
+                        }),
+
+                        tag.div(
+                            {class:"xadul-game-over-name"},
+                            `🏆 ${player.name}`
+                        ),
+
+                        tag.div(
+                            {class:"xadul-game-over-score"},
+                            `⭐ Score: ${player.score.toLocaleString()}`
+                        ),
+
+                        tag.div(
+                            {class:"xadul-game-over-level"},
+                            `🚀 Level: ${Math.floor(player.lines/10)+1}`
+                        ),
+
+                        tag.div(
+                            {class:"xadul-game-over-lines"},
+                            `🧱 Lines: ${player.lines}`
+                        ),
+
+                        tag.div(
+                            {class:"xadul-game-over-time"},
+                            `⏱️ ${player.time ?? "--:--"}`
+                        )
+
+                    )
+
+                ]))
+
+            ),
+
+            tag.div(
+                {
+                    class:"xadul-game-over-footer"
+                },
+                "🔥 Press Space Bar To Play Again 🔥"
+            )
+
+        )
+
+    );
+// const spaceListenerDiv = document.querySelector('#space-listener');/* querySelector needs hashtag - getElementById does not */
+
+document.addEventListener('keydown', function handleKeySpaceDown(event){
+    // Check if spacebar was pressed and the focused element is inside our div
+    if (event.key === ' ' && where.contains(document.activeElement)) {
+        event.preventDefault(); // Prevents the page from scrolling down
+        console.log('hello world from spacebar listener');
+		dismissGameOver();
+    }
+	console.log(1193);
+	dismissGameOver();
+	event.currentTarget.removeEventListener("keydown", handleKeySpaceDown);
+});
+
+}
+// Then a single-player call looks like:
+showGameOver([
+    {
+        name:'B.H. Baby',
+        image:'',
+        score,
+        lines,
+        time:"--:--"
+    }
+]);
+/**  // And later, tournament mode becomes simply:
+showGameOver([
+    playerOne,
+    playerTwo,
+    playerThree
+]);
+*/
+
+        clearInterval(gameInterval);
+
+    }
+    else {
+
+        currentPiece.draw();
+
+    }
+
+}
+const spawnPiece=()=>{
+	// debugger;
+	// console.trace();
+
+
+
+while(reservePieces.length<6){
+
+
+	let iP=randomizer.getNextPiece();
+	// debugger;
+	// console.log(iP);
+	// console.log(SHAPES);
+	let shapeGotten=SHAPES[iP];
+	// console.log(structuredClone(shapeGotten));
+
+    reservePieces.push(new Piece(shapeGotten.map(row =>[...row])));
+}   
+currentPiece=reservePieces.shift();
+reservePiece=reservePieces[0];
+
+
+
+    drawPreview();
+	drawOtherPreviews();
+	displayLevel();
+
+    if (currentPiece.collision()) {
+
+        isGameOver=true;
+        // alert('Game Over!'); // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // alert is here <============
+		
+		function showGameOver(players){
+
+let where = document.getElementById('game-container');
+	
+	function dismissGameOver(){
+
+    where
+        .querySelector(".xadul-game-over")
+        ?.remove();
+
+
+
+function restartGame(){
+
+    clearInterval(gameInterval);
+
+    grid = Array(XaDuL.ROWS)
+        .fill(null)
+        .map(() => Array(XaDuL.COLS).fill(0));
+
+    score = 0;
+    lines = 0;
+
+    currentPiece = null;
+    reservePiece = null;
+
+    isGameOver = false;
+
+    scoreElement.textContent = score;
+
+    displayLevel();
+
+    boardElement
+        .querySelector(".xadul-game-over")
+        ?.remove();
+
+    document
+        .querySelectorAll(".xadooten")
+        .forEach(el => el.remove());
+
+    spawnPiece();
+
+    updateGravity();
+
+}
+restartGame();
+}
+window.dismissGameOver=dismissGameOver;
+
+
+tag.div(
+        {
+            to:where,
+            class:"xadul-game-over"
+			,onclick:'dismissGameOver();return false;'
+        },
+
+        tag.div(
+            {
+                class:"xadul-game-over-panel"
+            },
+
+            tag.div(
+                {
+                    class:"xadul-game-over-title"
+                },
+                "🎮 💥 GAME OVER 💥 👾"
+            ),
+
+            tag.div(
+                {
+                    class:"xadul-game-over-subtitle"
+                },
+                "✨ The Blocks Have Fallen ✨"
+            ),
+
+            tag.div(
+                {
+                    class:"xadul-game-over-players"
+                },
+
+                ...players.flatMap((player,index)=>([
+                    ...(index?[
+                        tag.div(
+                            {class:"xadul-game-over-vs"},
+                            "VS."
+                        )
+                    ]:[]),
+
+                    tag.div(
+                        {
+                            class:"xadul-game-over-player"
+                        },
+
+                        tag.img({
+                            class:"xadul-game-over-avatar",
+                            src:player.image
+                        }),
+
+                        tag.div(
+                            {class:"xadul-game-over-name"},
+                            `🏆 ${player.name}`
+                        ),
+
+                        tag.div(
+                            {class:"xadul-game-over-score"},
+                            `⭐ Score: ${player.score.toLocaleString()}`
+                        ),
+
+                        tag.div(
+                            {class:"xadul-game-over-level"},
+                            `🚀 Level: ${Math.floor(player.lines/10)+1}`
+                        ),
+
+                        tag.div(
+                            {class:"xadul-game-over-lines"},
+                            `🧱 Lines: ${player.lines}`
+                        ),
+
+                        tag.div(
+                            {class:"xadul-game-over-time"},
+                            `⏱️ ${player.time ?? "--:--"}`
+                        )
+
+                    )
+
+                ]))
+
+            ),
+
+            tag.div(
+                {
+                    class:"xadul-game-over-footer"
+                },
+                "🔥 Press Space Bar To Play Again 🔥"
+            )
+
+        )
+
+    );
+// const spaceListenerDiv = document.querySelector('#space-listener');/* querySelector needs hashtag - getElementById does not */
+
+document.addEventListener('keydown', function handleKeySpaceDown(event){
+    // Check if spacebar was pressed and the focused element is inside our div
+    if (event.key === ' ' && where.contains(document.activeElement)) {
+        event.preventDefault(); // Prevents the page from scrolling down
+        console.log('hello world from spacebar listener');
+		dismissGameOver();
+    }
+	console.log(1193);
+	dismissGameOver();
+	event.currentTarget.removeEventListener("keydown", handleKeySpaceDown);
+});
+
+}
+// Then a single-player call looks like:
+showGameOver([
+    {
+        name:'B.H. Baby',
+        image:'',
+        score,
+        lines,
+        time:"--:--"
+    }
+]);
+/**  // And later, tournament mode becomes simply:
+showGameOver([
+    playerOne,
+    playerTwo,
+    playerThree
+]);
+*/
+
+        clearInterval(gameInterval);
+
+    }
+    else {
+
+        currentPiece.draw();
+
+    }
+
+}
+  function checkLines1() {
+    let linesCleared = 0;
+    for (let r = XaDuL.ROWS - 1; r >= 0; r--) {
+      if (grid[r].every(cell => cell > 0)) {
+        grid.splice(r, 1);
+        grid.unshift(Array(COLS).fill(0));
+        linesCleared++;
+        r++; // Recheck this row
+      }
+    }
+
+    if (linesCleared > 0) {
+      score += linesCleared * 100;
+      scoreElement.innerText = score;
+      redrawBoardGrid();
+    }
+  }
+  
+  
+function checkLines2(){
+
+    let newGrid = grid.filter(row => !row.every(cell => cell > 0));
+
+    let cleared = XaDuL.ROWS - newGrid.length;
+
+    while(newGrid.length < XaDuL.ROWS){
+        newGrid.unshift(Array(COLS).fill(0));
+    }
+
+    grid = newGrid;
+
+    if(cleared){
+
+        score += cleared * 100;
+        scoreElement.innerText = score;
+        redrawBoardGrid();
+
+    }
+
+}
+
+function checkLines3() {
+
+    const rowsToClear=[];
+
+    for(let r=XaDuL.ROWS-1;r>=0;r--){
+
+        if(grid[r].every(cell=>cell>0)){
+            rowsToClear.push(r);
+        }
+
+    }
+
+    if(!rowsToClear.length) return;
+
+
+    // Animate the rows that are about to disappear.
+    document.querySelectorAll(".board-block").forEach(el=>{
+
+        const m=el.style.transform.match(/translate3d\(\s*([\d.-]+)px,\s*([\d.-]+)px/i);
+        if(!m) return;
+
+        const y=parseFloat(m[2]);
+        const row=Math.round(y/XaDuL.BLOCK_SIZE);
+
+        if(rowsToClear.includes(row)){
+            el.classList.add("clearing");
+        }
+
+    });
+
+
+    // Wait for the CSS animation to finish.
+    setTimeout(()=>{
+
+        let linesCleared=0;
+
+        for(let r=XaDuL.ROWS-1;r>=0;r--){
+
+            if(grid[r].every(cell=>cell>0)){
+                grid.splice(r,1);
+                grid.unshift(Array(XaDuL.COLS).fill(0));
+                linesCleared++;
+                r++;
+            }
+
+        }
+
+        score+=linesCleared*100;
+        scoreElement.innerText=score;
+
+        redrawBoardGrid();
+
+    },220);
+
+}
+const checkLines=()=>{
+	// console.log("checkLines()");
+    const rows=[];
+
+    for(let r=XaDuL.ROWS-1;r>=0;r--){
+		// console.log("row", r, grid[r].every(cell=>cell>0));
+        if(grid[r].every(cell=>cell>0)){
+
+            rows.push(r);
+			// console.log("FOUND FULL ROW", r);
+
+
+        }
+
+    }
+	// console.log(509);
+	// console.log("CLEARING", rows, 'rows.length is:',rows.length);
+    if(!rows.length) return;
+	//console.log(513);
+	
+    document.querySelectorAll(".board-block").forEach(el=>{
+
+	// console.log(518);
+	// console.log(rows,el.dataset.row,rows.includes(+el.dataset.row));
+
+        // if(rows.includes(+el.dataset.row)){
+        if(rows.includes(+el.dataset.row)){ /* + means convert to number */
+
+		/*
+		console.log(
+			el.dataset.row,
+			el.style.getPropertyValue("--blockTransform"),
+			el.style.transform
+		); */
+
+	   // el.classList.add("clearing"); // original line
+		// requestAnimationFrame(() => {
+		el.classList.add("clearing");
+		// el.style.outline = "6px solid magenta"; // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // <-======== Good Line - Magenta Outline - inspiration for the following fire effect:
+		// void el.offsetWidth;
+		const newStyles = { // Fire Explosion Line Dissolving // Fire Explosion Line Dissolving // Fire Explosion Line Dissolving // Fire Explosion Line Dissolving
+		  /*borderImage:'linear-gradient(0deg, #7a0010 0%, #da1f05 30%, #f33c04 55%, #fe650d 75%, #ffc11f 100%);' // Fire Explosion Line Dissolving
+		  
+		  		  ,*/
+				  /*
+				  borderImage:'linear-gradient(0deg, #00107a 0%, #051fda 30%, #043cf3 55%, #0d65fe 75%, #1fc1ff 100%) ;' // Fire Explosion Line Dissolving
+				  */
+				  /*
+				  borderImage:'linear-gradient(to top, #004e8f, #1c68c0, #72c6ef, #c7f2ff);' // Fire Explosion Line Dissolving
+*/
+
+		}; // Fire Explosion Line Dissolving
+		// Loop through and apply each rule safely // Fire Explosion Line Dissolving
+		for (const property in newStyles) { // Fire Explosion Line Dissolving
+		  // el.style[property] = newStyles[property]; // Fire Explosion Line Dissolving // It wasn't doing what I thought it was doing?
+		} // Fire Explosion Line Dissolving // Fire Explosion Line Dissolving // Fire Explosion Line Dissolving // Fire Explosion Line Dissolving // Fire Explosion Line Dissolving
+		// }); // trying to figure out no-disolve bug
+		
+		/*
+		const t=`translate3d(${c*XaDuL.BLOCK_SIZE}px,${r*XaDuL.BLOCK_SIZE}px,0)`;
+					el.style.setProperty( // Dissolving rows
+						"--blockTransform",
+						t
+					 );
+			*/
+        }
+
+    });
+
+    setTimeout(()=>{
+
+        let cleared=0;
+
+        for(let r=XaDuL.ROWS-1;r>=0;r--){
+
+            if(grid[r].every(cell=>cell>0)){
+
+                grid.splice(r,1);
+                grid.unshift(Array(XaDuL.COLS).fill(0));
+
+                cleared++;
+                r++;
+
+            }
+
+        }
+
+        // score+=cleared*100; // Replaced below for xadules and level multiplication
+		/* Traditional: Single: 40 points. Double: 100 points. Triple: 300 points. Quadruple: 1,200 points */
+		const LINE_SCORES = [0, 40, 100, 300, 1200];
+		score += LINE_SCORES[cleared] * (Math.floor(lines / 10) + 1);
+
+        scoreElement.innerText=score;
+
+		lines += cleared;
+
+		updateGravity();
+
+        redrawBoardGrid();
+
+    },180);
+
+}
+  function redrawBoardGrid1() {
+    // Wipe existing locked pieces
+    document.querySelectorAll('.board-block').forEach(el => el.remove());
+
+    // Redraw the grid in the DOM
+    for (let r = 0; r < XaDuL.ROWS; r++) {
+      for (let c = 0; c < XaDuL.COLS; c++) {
+        if (grid[r][c] > 0) {
+          const block = document.createElement('div');
+          block.classList.add('xadooten', 'board-block');
+          const typeMap = ['i', 'j', 'l', 'o', 's', 't', 'z'];
+          block.classList.add(typeMap[grid[r][c] - 1]);
+          block.style.transform = `translate3d(${c * XaDuL.BLOCK_SIZE}px, ${r * XaDuL.BLOCK_SIZE}px, 0)`;
+          boardElement.appendChild(block);
+        }
+      }
+    }
+  }
+  	const applyPieceAppearance=(block, pieceType) =>{
+
+		block.classList.add(pieceType);
+
+		const extraClasses = this.cfg.pieces_001.classes?.[pieceType]; //this.cfg.pieces_001.classes
+
+		if (Array.isArray(extraClasses))
+			block.classList.add(...extraClasses);
+		else if (extraClasses)
+			block.classList.add(extraClasses);
+	}
+	
+const redrawBoardGrid=()=> {
+
+    document.querySelectorAll(".board-block").forEach(el=>el.remove());
+
+    const typeMap=['i','j','l','o','s','t','z'];
+
+    for(let r=0;r<XaDuL.ROWS;r++){
+
+        for(let c=0;c<XaDuL.COLS;c++){
+
+            if(!grid[r][c]) continue;
+
+            const block=document.createElement("div");
+
+            block.classList.add("xadooten","board-block");
+            // block.classList.add(typeMap[grid[r][c]-1]);
+			applyPieceAppearance(
+				block,
+				typeMap[grid[r][c] - 1]
+			);
+			
+            block.dataset.row=r;
+            block.dataset.col=c;
+
+            const t=`translate3d(${c*XaDuL.BLOCK_SIZE}px,${r*XaDuL.BLOCK_SIZE}px,0)`;
+
+            block.style.setProperty("--blockTransform",t);
+            block.style.transform=t;
+
+            boardElement.appendChild(block);
+
+        }
+
+    }
+
+}
+  function tick() {
+    if (isGameOver) return;
+    currentPiece.move(0, 1);
+    if (currentPiece.collision()) {
+      currentPiece.move(0, -1);
+	  currentPiece.render();
+      currentPiece.lock();
+      checkLines();
+      spawnPiece();
+    }
+  }
+
+  // Handle Input
+  document.addEventListener('keydown', (e) => {
+    if (isGameOver) return;
+    if (e.key === 'ArrowLeft') {
+      currentPiece.move(-1, 0);
+      if (currentPiece.collision()) currentPiece.move(1, 0);
+
+    } else if (e.key === 'ArrowRight') {
+      currentPiece.move(1, 0);
+      if (currentPiece.collision()) currentPiece.move(-1, 0);
+
+    } else if (e.key === 'ArrowDown') {
+      tick(); // Soft drop
+    } else if (e.key === 'ArrowUp') {
+      currentPiece.rotate();
+    } else if (e.key === ' ') {
+      // Hard Drop
+      while (!currentPiece.collision()) {
+        currentPiece.move(0, 1);
+      }
+      currentPiece.move(0, -1);
+      currentPiece.lock();
+      checkLines();
+
+
+
+      spawnPiece();
+    }
+  });
+
+  // Start Game
+  function startGame1() {
+
+
+    spawnPiece();
+    gameInterval = setInterval(tick, 2500);
+  }
+const startGame=()=>{
+  let x=this.cfg;
+
+
+    spawnPiece();
+
+    updateGravity();
+
+}
+function updateGravity(){
+
+    clearInterval(gameInterval);
+
+    const level=Math.floor(lines/10);
+
+    gameInterval=setInterval(
+        tick,
+        LEVEL_SPEEDS[
+            Math.min(level,LEVEL_SPEEDS.length-1)
+        ]
+    );
+
+}
+  startGame();
+  
+}
+
+        buildDOM(){
+					console.log(2482);
+const controlsText=`<strong>CONTROLS:</strong><br>
+			  ⬅️ ➡️ : Move<br>
+			  ⬆️ : Rotate<br>
+			  ⬇️ : Soft Drop<br>
+			  Space: Hard Drop`;
+			  let contr=document.createElement('div');
+			  contr.innerHTML=controlsText;
+			tag.div({to:this.root,id:'board'},'');
+			tag.div({to:this.root,class:'sidebar'},tag.div({class:'stats'},tag.div({class:'score-box'},tag.div({},'SCORE'),tag.div({id:"score"},'0'))
+				,tag.div({class:'level-box'},tag.div({class:"level-title"},'LEVEL'),tag.div({id:"level"},'0')))
+				
+				,tag.div({class:'preview-box'},tag.div({class:'preview-title'})
+					,tag.div({id:'preview'})
+					,tag.div({id:'preview2'})
+					,tag.div({id:'preview3'})
+					,tag.div({id:'preview4'})
+					,tag.div({id:'preview5'}))
+				
+				,tag.div({class:'controls'},contr));
+			
+			
+		let history=	`  <div id="board"></div>
+	  <div class="sidebar">
+	  <div class="stats">
+		<div class="score-box">
+		  <div>SCORE</div>
+		  <div id="score">0</div>
+		</div>
+		<div class="level-box">
+		<div class="level-title">LEVEL</div>
+		<div id="level"></div>
+	</div>	
+	</div>	
+	<div class="preview-box">
+		<div class="preview-title">NEXT</div>
+		<div id="preview"></div>
+		<div id="preview2"></div>
+		<div id="preview3"></div>
+		<div id="preview4"></div>
+		<div id="preview5"></div>
+	</div>
+
+		<div class="controls">
+		  <strong>CONTROLS:</strong><br>
+		  ⬅️ ➡️ : Move<br>
+		  ⬆️ : Rotate<br>
+		  ⬇️ : Soft Drop<br>
+		  Space: Hard Drop
+		</div>
+	  </div>
+	`;
+		}
+
+        installInput(){
+		
+		
+			const matrixMe=((()=>{
+
+				let mcanvas;
+					
+									// Matrix Rain Module
+				let MatrixRainInterval;
+				const MatrixRain = (canvasId,color) => {
+					mcanvas=tag.canvas({id:canvasId,style:`
+						position: absolute;
+							inset:0;  
+							z-index: 0;
+					`},'');
+					this.boardElement.appendChild(mcanvas);
+					const canvas = document.getElementById(canvasId);
+					const ctx = canvas.getContext('2d');
+
+					canvas.width = window.innerWidth;
+					canvas.height = window.innerHeight;
+
+					const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
+					const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+					const nums = '0123456789';
+					const alphabet = katakana + latin + nums;
+
+					const fontSize = 16;
+					const columns = canvas.width / fontSize;
+					const rainDrops = Array.from({ length: columns }).map(() => 1);
+
+					const draw = () => {
+						ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+						ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+						ctx.fillStyle = color;
+						ctx.font = fontSize + 'px monospace';
+
+						for (let i = 0; i < rainDrops.length; i++) {
+							const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+							ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+							if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+								rainDrops[i] = 0;
+							}
+							rainDrops[i]++;
+						}
+					};
+
+					MatrixRainInterval = setInterval(draw, 30);
+				};
+
+
+
+
+	if(this.cfg?.backgrounds?.matrix?.color)MatrixRain('matrix-canvas',this.cfg?.backgrounds?.matrix?.color);
+
+setTimeout(()=>{mcanvas.remove();clearInterval(MatrixRainInterval);setTimeout(()=>{setTimeout(()=>{MatrixRain('matrix-canvas','red');},1100);},1000);},1000);
+
+					})());
+		
+		}
+
+        start(){
+			console.log(2447);
+		}
+}
+
+// const xadul1 = new XaDuL({selector: "#game-container",pieces_001:{colors:{backgrounds:{shapes:{i:'linear-gradient(to bottom, #ff4e50, #f9d423)'}}}}});
+const xadul1 = new XaDuL({selector: "#game-container",backgrounds:{matrix:{color:'aqua'}},pieces_001:{classes:{j:['water']},colors:{backgrounds:{shapes:{
+o:`
+
+
+/*
+electric-yellow-purple carbon fiber css effect zazzle
+
+Here is a pure CSS implementation of an electric-yellow and neon-purple carbon fiber weave effect designed to look like the high-tech textured patterns frequently found on custom Zazzle merchandise.
+https://www.zazzle.com/carbon_fiber_texture_classic_round_sticker-217865758953179065
+background-color: #12021c; 
+*/
+
+
+linear-gradient(45deg, #ffe600 12%, transparent 13%, transparent 87%, #ffe600 88%, #ffe600),
+    linear-gradient(135deg, #b000ff 12%, transparent 13%, transparent 87%, #b000ff 88%, #b000ff),
+    linear-gradient(45deg, #b000ff 12%, transparent 13%, transparent 87%, #b000ff 88%, #b000ff),
+    linear-gradient(135deg, #ffe600 12%, transparent 13%, transparent 87%, #ffe600 88%, #ffe600),
+    linear-gradient(90deg, #1d002b 25%, transparent 25%, transparent 75%, #1d002b 75%, #1d002b),
+    linear-gradient(0deg, #11001a 25%, transparent 25%, transparent 75%, #11001a 75%, #11001a)
+  ,linear-gradient(135deg, #FFFF00 5%, #FFF192 10%, #fff192)
+
+
+  `
+,j:`    
+  		/* Electric blue carbon fiber+brighten up these colors for me, make it frighteningly bright+rotate the gradients 45 % counter clockwise, brighten the center, dim the outer+To make the outer gradient thinner and the inner blue brighter, change the outer stop percentages from 25% and 75% to tighter values like 5% and 95%, and increase the color values for the inner blue. Here is the updated code: + fix the fish tank water in the last one */
+linear-gradient(90deg, rgba(0, 255, 255, 1.5) 1%, transparent 5%), linear-gradient(180deg, rgba(0, 255, 255, 1.5) 1%, transparent 5%), linear-gradient(90deg, transparent 95%, rgba(0, 255, 255, 1) 95%), linear-gradient(180deg, transparent 95%, rgba(0, 255, 255, 1) 95%), linear-gradient(var(--gradient-angle), #00efff80 25%, #61ffd7ba 75%, #55336600 77%, #55336600 100%)
+ `
+ ,i:`
+		
+/* fire grid */
+				linear-gradient(rgba(255,255,0,.10),rgba(255,255,0,.10)),
+		repeating-linear-gradient(
+			0deg,
+			transparent 0 6px,
+			rgba(255,255,0,.15) 6px 7px
+		),
+		repeating-linear-gradient(
+			90deg,
+			transparent 0 6px,
+			rgba(255,255,0,.15) 6px 7px
+		)
+		,linear-gradient(to bottom, #ff4e50, #f9d423)
+/* fire grid */
+		
+		`,z:`
+linear-gradient(rgba(0,255,100,.10),rgba(0,255,100,.10)), repeating-linear-gradient( 0deg, transparent 0 6px, rgba(0,255,100,.15) 6px 7px ), repeating-linear-gradient( 90deg, transparent 0 6px, rgba(0,255,100,.15) 6px 7px ) , linear-gradient(to bottom, #11998e, #38ef7d)
+/* green gradient grid */
+		
+		`,l:`
+		
+linear-gradient(rgba(255,100,180,.10),rgba(255,100,180,.10)), repeating-linear-gradient( 0deg, transparent 0 6px, rgba(255,100,180,.15) 6px 7px ), repeating-linear-gradient( 90deg, transparent 0 6px, rgba(255,100,180,.15) 6px 7px ) , linear-gradient(to bottom, #ec008c, #fc6767)
+
+/* Pink Gradient+Grid */
+`,s:`
+
+linear-gradient(rgba(0,255,255,.10),rgba(0,255,255,.10)), repeating-linear-gradient( 0deg, transparent 0 6px, rgba(0,255,255,.15) 6px 7px ), repeating-linear-gradient( 90deg, transparent 0 6px, rgba(0,255,255,.15) 6px 7px ) , linear-gradient(to bottom, #00c6ff, #0072ff)
+
+/* Ice Gradient */
+`,t:`
+/* make the purple one more purple */
+linear-gradient(rgba(180,0,255,.15),rgba(180,0,255,.15)), repeating-linear-gradient( 0deg, transparent 0 6px, rgba(220,0,255,.45) 6px 7px ), repeating-linear-gradient( 90deg, transparent 0 6px, rgba(220,0,255,.45) 6px 7px ) , linear-gradient(to bottom, #4a00e0, #8e2de2)
+
+
+`}}}}});
+// Standard Vertical Neon Fire:background: linear-gradient(180deg, #ff3300 0%, #ff0000 50%, #8b0000 100%);Diagonal Cyberpunk Flare:background: linear-gradient(135deg, #ffea00 0%, #ff2a00 35%, #800000 100%);
+</script>
+
+</body>
+</html>
+<!--
+
+
+Untested, variants of the themes in use:
+
+
+Not in use yet: yellow and darker blue variants, using boosted opacity and high-contrast colors to make the grid lines look much brighter and sharper.
+
+/* Yellow Variant (High Contrast) */
+linear-gradient(rgba(255,255,0,.15),rgba(255,255,0,.15)), repeating-linear-gradient( 0deg, transparent 0 6px, rgba(255,255,0,.40) 6px 7px ), repeating-linear-gradient( 90deg, transparent 0 6px, rgba(255,255,0,.40) 6px 7px ) , linear-gradient(to bottom, #ffe000, #799f0c)
+
+/* Darker Blue Variant (High Contrast) */
+linear-gradient(rgba(0,191,255,.10),rgba(0,191,255,.10)), repeating-linear-gradient( 0deg, transparent 0 6px, rgba(0,255,255,.45) 6px 7px ), repeating-linear-gradient( 90deg, transparent 0 6px, rgba(0,255,255,.45) 6px 7px ) , linear-gradient(to bottom, #0B4C8C, #021B3A)
+
+/* make the purple one more purple */
+linear-gradient(rgba(180,0,255,.15),rgba(180,0,255,.15)), repeating-linear-gradient( 0deg, transparent 0 6px, rgba(220,0,255,.45) 6px 7px ), repeating-linear-gradient( 90deg, transparent 0 6px, rgba(220,0,255,.45) 6px 7px ) , linear-gradient(to bottom, #4a00e0, #8e2de2)
+
+
+		-->
