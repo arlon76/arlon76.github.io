@@ -63,7 +63,7 @@
 
 	===============================================================================
 */
-class Footsies /* (See Who Could Do It Better ) */ {
+export class Footsies /* (See Who Could Do It Better ) */ {
 	/*
 
 		Footsies
