@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- SVG Canvas with straight-on side perspective looking through legs -->
+
+<svg
+   viewBox="160 350 460 290"
+   version="1.1"
+   id="svg41"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs15">
+    <!-- Wood Top Surface Gradient -->
+    <linearGradient
+       id="topSurfaceGrad"
+       x1="24.000302"
+       y1="1043.9982"
+       x2="24.000302"
+       y2="1195.9979"
+       gradientTransform="scale(3.9999931,0.25000043)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0%"
+         stop-color="#fcc47c"
+         id="stop1" />
+      <stop
+         offset="100%"
+         stop-color="#f7a752"
+         id="stop2" />
+    </linearGradient>
+    <!-- Front Apron & Rim Gradient -->
+    <linearGradient
+       id="frontRimGrad"
+       x1="0%"
+       y1="0%"
+       x2="100%"
+       y2="100%">
+      <stop
+         offset="0%"
+         stop-color="#f7a752"
+         id="stop3" />
+      <stop
+         offset="50%"
+         stop-color="#db7b2a"
+         id="stop4" />
+      <stop
+         offset="100%"
+         stop-color="#9e4708"
+         id="stop5" />
+    </linearGradient>
+    <!-- Underside Ceiling Gradient -->
+    <linearGradient
+       id="undersideGrad"
+       x1="13.774696"
+       y1="3252.1722"
+       x2="13.774696"
+       y2="3319.5747"
+       gradientTransform="scale(8.4253165,0.1186899)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0%"
+         stop-color="#3d1808"
+         id="stop6" />
+      <stop
+         offset="100%"
+         stop-color="#190701"
+         id="stop7" />
+    </linearGradient>
+    <!-- Front Leg Gradient (Light) -->
+    <linearGradient
+       id="legFrontGrad"
+       x1="0%"
+       y1="0%"
+       x2="100%"
+       y2="100%">
+      <stop
+         offset="0%"
+         stop-color="#e38936"
+         id="stop8" />
+      <stop
+         offset="60%"
+         stop-color="#b85f19"
+         id="stop9" />
+      <stop
+         offset="100%"
+         stop-color="#703104"
+         id="stop10" />
+    </linearGradient>
+    <!-- Leg Inner/Side Shadow Gradient -->
+    <linearGradient
+       id="legSideGrad"
+       x1="0%"
+       y1="0%"
+       x2="100%"
+       y2="0%">
+      <stop
+         offset="0%"
+         stop-color="#ad5613"
+         id="stop11" />
+      <stop
+         offset="100%"
+         stop-color="#5e2803"
+         id="stop12" />
+    </linearGradient>
+    <!-- Back Leg & Back Apron Gradient (Depth Shadow) -->
+    <linearGradient
+       id="backLegGrad"
+       x1="0%"
+       y1="0%"
+       x2="0%"
+       y2="100%">
+      <stop
+         offset="0%"
+         stop-color="#592505"
+         id="stop13" />
+      <stop
+         offset="100%"
+         stop-color="#2d1001"
+         id="stop14" />
+    </linearGradient>
+    <!-- Ground Shadow Blur Filter -->
+    <filter
+       id="shadowBlur"
+       x="-0.046153846"
+       y="-0.3"
+       width="1.0923077"
+       height="1.6">
+      <feGaussianBlur
+         stdDeviation="10"
+         id="feGaussianBlur14" />
+    </filter>
+    <filter
+       id="softBlur"
+       x="-0.11428571"
+       y="-0.34285714"
+       width="1.2285714"
+       height="1.6857143">
+      <feGaussianBlur
+         stdDeviation="4"
+         id="feGaussianBlur15" />
+    </filter>
+    <linearGradient
+       xlink:href="#legFrontGrad"
+       id="linearGradient43"
+       x1="271.61738"
+       y1="164.84954"
+       x2="407.42607"
+       y2="300.65823"
+       gradientTransform="scale(0.42707135,2.3415291)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#legSideGrad"
+       id="linearGradient44"
+       x1="559.42528"
+       y1="114.5391"
+       x2="653.78617"
+       y2="114.5391"
+       gradientTransform="scale(0.29673311,3.3700318)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#legFrontGrad"
+       id="linearGradient45"
+       x1="1465.7972"
+       y1="164.84954"
+       x2="1601.6059"
+       y2="300.65823"
+       gradientTransform="scale(0.42707135,2.3415291)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#legSideGrad"
+       id="linearGradient46"
+       x1="2042.2393"
+       y1="114.5391"
+       x2="2136.6002"
+       y2="114.5391"
+       gradientTransform="scale(0.29673311,3.3700318)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#frontRimGrad"
+       id="linearGradient47"
+       x1="37.067886"
+       y1="1051.4762"
+       x2="218.57271"
+       y2="1232.981"
+       gradientTransform="scale(3.1293935,0.31955074)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#frontRimGrad"
+       id="linearGradient48"
+       x1="28.343755"
+       y1="985.61395"
+       x2="207.8542"
+       y2="1165.1244"
+       gradientTransform="scale(3.3869895,0.29524744)"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <!-- Common Style Group: Thick cartoon outlines -->
+  <ellipse
+     cx="150"
+     cy="700"
+     rx="42"
+     ry="14"
+     fill="#000000"
+     opacity="0.7"
+     filter="url(#softBlur)"
+     id="ellipse18"
+     style="stroke:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round" />
+  <ellipse
+     cx="650"
+     cy="700"
+     rx="42"
+     ry="14"
+     fill="#000000"
+     opacity="0.7"
+     filter="url(#softBlur)"
+     id="ellipse19"
+     style="stroke:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="M 120,390 H 680 590 210 Z"
+     fill="url(#undersideGrad)"
+     id="path22"
+     style="fill:url(#undersideGrad);stroke:#260e03;stroke-width:8;stroke-linecap:round;stroke-linejoin:round" />
+  <g
+     id="front-left-leg"
+     style="stroke:#260e03;stroke-width:8;stroke-linecap:round;stroke-linejoin:round">
+    <!-- Outer front face -->
+    <path
+       d="m 120,390 h 50 v 310 h -50 z"
+       fill="url(#legFrontGrad)"
+       id="path23"
+       style="fill:url(#linearGradient43)" />
+    <!-- Inner depth face -->
+    <path
+       d="m 170,390 20,15 v 280 l -20,15 z"
+       fill="url(#legSideGrad)"
+       id="path24"
+       style="fill:url(#linearGradient44)" />
+    <!-- Leg notch detail -->
+    <path
+       d="m 120,440 h 50"
+       stroke="#260e03"
+       stroke-width="5"
+       opacity="0.5"
+       id="path25" />
+  </g>
+  <g
+     id="front-right-leg"
+     style="stroke:#260e03;stroke-width:8;stroke-linecap:round;stroke-linejoin:round">
+    <!-- Outer front face -->
+    <path
+       d="m 630,390 h 50 v 310 h -50 z"
+       fill="url(#legFrontGrad)"
+       id="path26"
+       style="fill:url(#linearGradient45)" />
+    <!-- Inner depth face -->
+    <path
+       d="m 630,390 -20,15 v 280 l 20,15 z"
+       fill="url(#legSideGrad)"
+       id="path27"
+       style="fill:url(#linearGradient46)" />
+    <!-- Leg notch detail -->
+    <path
+       d="m 630,440 h 50"
+       stroke="#260e03"
+       stroke-width="5"
+       opacity="0.5"
+       id="path28" />
+  </g>
+  <path
+     d="m 120,340 h 560 v 50 H 120 Z"
+     fill="url(#frontRimGrad)"
+     id="path29"
+     style="fill:url(#linearGradient47);stroke:#260e03;stroke-width:8;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="m 100,295 h 600 v 45 H 100 Z"
+     fill="url(#frontRimGrad)"
+     id="path30"
+     style="fill:url(#linearGradient48);stroke:#260e03;stroke-width:8;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="m 100,295 50,-30 h 500 l 50,30 z"
+     fill="url(#topSurfaceGrad)"
+     id="path31"
+     style="fill:url(#topSurfaceGrad);stroke:#260e03;stroke-width:8;stroke-linecap:round;stroke-linejoin:round" />
+  <circle
+     cx="145"
+     cy="365"
+     r="6"
+     fill="#f7a752"
+     stroke="#260e03"
+     stroke-width="3"
+     id="circle31"
+     style="stroke-linecap:round;stroke-linejoin:round" />
+  <circle
+     cx="175"
+     cy="365"
+     r="6"
+     fill="#b85f19"
+     stroke="#260e03"
+     stroke-width="3"
+     id="circle32"
+     style="stroke-linecap:round;stroke-linejoin:round" />
+  <circle
+     cx="625"
+     cy="365"
+     r="6"
+     fill="#b85f19"
+     stroke="#260e03"
+     stroke-width="3"
+     id="circle33"
+     style="stroke-linecap:round;stroke-linejoin:round" />
+  <circle
+     cx="655"
+     cy="655"
+     r="6"
+     fill="#f7a752"
+     stroke="#260e03"
+     stroke-width="3"
+     id="circle34"
+     style="stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="M 108,295 H 692"
+     fill="none"
+     stroke="#ffe3b3"
+     stroke-width="5"
+     opacity="0.85"
+     id="path34"
+     style="stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="M 125,340 H 675"
+     fill="none"
+     stroke="#ffca85"
+     stroke-width="4"
+     opacity="0.5"
+     id="path35"
+     style="stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="m 200,280 150,-10 30,10 -160,10 z"
+     fill="#ffffff"
+     opacity="0.25"
+     stroke="none"
+     id="path36"
+     style="stroke-width:8;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="m 450,280 130,-10 30,10 -130,10 z"
+     fill="#ffffff"
+     opacity="0.2"
+     stroke="none"
+     id="path37"
+     style="stroke-width:8;stroke-linecap:round;stroke-linejoin:round" />
+  <g
+     stroke="#a34e0f"
+     stroke-width="3"
+     fill="none"
+     opacity="0.4"
+     id="g39"
+     style="stroke-linecap:round;stroke-linejoin:round">
+    <path
+       d="m 220,358 c 80,-6 180,6 280,-3"
+       id="path38" />
+    <path
+       d="m 280,372 c 100,-4 200,3 300,-3"
+       id="path39" />
+  </g>
+  <path
+     d="M 132,400 V 680"
+     stroke="#ffcb8b"
+     stroke-width="4"
+     fill="none"
+     opacity="0.5"
+     id="path40"
+     style="stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="M 668,400 V 680"
+     stroke="#ffcb8b"
+     stroke-width="4"
+     fill="none"
+     opacity="0.5"
+     id="path41"
+     style="stroke-linecap:round;stroke-linejoin:round" />
+</svg>
+<!-- SVG Definition Ends Here -->
+

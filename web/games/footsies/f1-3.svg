@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- SVG Definition Starts Here -->
+
+<!-- 
+          viewBox: Sets the coordinate system (0,0 to 800,800).
+          xmlns: Standard XML namespace for SVG.
+        -->
+
+<svg
+   viewBox="0 0 565.2594 592"
+   version="1.1"
+   id="svg31"
+   width="565.2594"
+   height="592"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs10">
+    <!-- Gradients for depth and volume -->
+    <!-- Main skin tone gradient -->
+    <radialGradient
+       id="skinGradient"
+       cx="0.5"
+       cy="0.40000001"
+       r="0.60000002"
+       fx="0.30000001"
+       fy="0.30000001">
+      <stop
+         offset="0%"
+         stop-color="#ffdfc4"
+         id="stop1" />
+      <!-- Highlight -->
+      <stop
+         offset="70%"
+         stop-color="#f5c29a"
+         id="stop2" />
+      <!-- Base skin -->
+      <stop
+         offset="100%"
+         stop-color="#d99f71"
+         id="stop3" />
+      <!-- Shadow -->
+    </radialGradient>
+    <!-- Shadow gradient for the bottom of the foot -->
+    <linearGradient
+       id="bottomShadow"
+       x1="159.76331"
+       y1="625.79529"
+       x2="159.76331"
+       y2="893.82227"
+       gradientTransform="matrix(1.2070335,0,0,0.82045039,53.413186,-46.939274)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0%"
+         stop-color="#e0a97b"
+         stop-opacity="0"
+         id="stop4" />
+      <stop
+         offset="100%"
+         stop-color="#c18554"
+         stop-opacity="0.8"
+         id="stop5" />
+    </linearGradient>
+    <!-- Gradient for the toenails to give them a curved look -->
+    <linearGradient
+       id="nailGradient"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0%"
+         stop-color="#ffffff"
+         id="stop6" />
+      <stop
+         offset="50%"
+         stop-color="#fff5f0"
+         id="stop7" />
+      <stop
+         offset="100%"
+         stop-color="#f5e1d5"
+         id="stop8" />
+    </linearGradient>
+    <!-- Inner shadow filter for toenails to make them look inset -->
+    <filter
+       id="insetShadow"
+       x="-0.22385129"
+       y="-0.22353716"
+       width="1.4726017"
+       height="1.5133914">
+      <feOffset
+         dx="1"
+         dy="2"
+         id="feOffset8" />
+      <feGaussianBlur
+         stdDeviation="2"
+         result="offset-blur"
+         id="feGaussianBlur8" />
+      <feComposite
+         operator="out"
+         in="SourceGraphic"
+         in2="offset-blur"
+         result="inverse"
+         id="feComposite8" />
+      <feFlood
+         flood-color="black"
+         flood-opacity="0.2"
+         result="color"
+         id="feFlood8" />
+      <feComposite
+         operator="in"
+         in="color"
+         in2="inverse"
+         result="shadow"
+         id="feComposite9" />
+      <feComposite
+         operator="over"
+         in="shadow"
+         in2="SourceGraphic"
+         id="feComposite10" />
+    </filter>
+    <radialGradient
+       xlink:href="#skinGradient"
+       id="radialGradient31"
+       cx="513.87158"
+       cy="256.7446"
+       fx="421.97751"
+       fy="210.79758"
+       r="275.68225"
+       gradientTransform="matrix(0.77613244,0,0,1.2884399,-102.28246,-94)"
+       gradientUnits="userSpaceOnUse" />
+    <radialGradient
+       xlink:href="#skinGradient"
+       id="radialGradient32"
+       cx="620.46674"
+       cy="413.7601"
+       fx="599.81879"
+       fy="403.43613"
+       r="61.943893"
+       gradientTransform="matrix(0.9932378,0,0,1.0068082,-102.28246,-94)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#nailGradient"
+       id="linearGradient32"
+       x1="611.99194"
+       y1="397.56274"
+       x2="658.01001"
+       y2="443.58084"
+       gradientTransform="matrix(1.0016363,0,0,0.99836642,-102.28246,-94)"
+       gradientUnits="userSpaceOnUse" />
+    <radialGradient
+       xlink:href="#skinGradient"
+       id="radialGradient33"
+       cx="630.6825"
+       cy="332.99802"
+       fx="603.0224"
+       fy="319.16797"
+       r="82.980316"
+       gradientTransform="matrix(0.88151683,0,0,1.1344083,-102.28246,-94)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#nailGradient"
+       id="linearGradient33"
+       x1="571.48853"
+       y1="324.02942"
+       x2="634.65588"
+       y2="387.19672"
+       gradientTransform="matrix(0.95510053,0,0,1.0470102,-102.28246,-94)"
+       gradientUnits="userSpaceOnUse" />
+    <radialGradient
+       xlink:href="#skinGradient"
+       id="radialGradient34"
+       cx="542.995"
+       cy="304.4877"
+       fx="510.46039"
+       fy="288.22037"
+       r="97.603859"
+       gradientTransform="matrix(0.876189,0,0,1.1413063,-102.28246,-94)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#nailGradient"
+       id="linearGradient34"
+       x1="509.22308"
+       y1="268.71222"
+       x2="595.3526"
+       y2="354.84177"
+       gradientTransform="matrix(0.89983895,0,0,1.11131,-102.28246,-94)"
+       gradientUnits="userSpaceOnUse" />
+    <radialGradient
+       xlink:href="#skinGradient"
+       id="radialGradient35"
+       cx="418.50842"
+       cy="284.25797"
+       fx="379.63589"
+       fy="264.82172"
+       r="116.61757"
+       gradientTransform="matrix(0.88539075,0,0,1.1294448,-102.28246,-94)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#nailGradient"
+       id="linearGradient35"
+       x1="394.02368"
+       y1="226.73064"
+       x2="507.09689"
+       y2="339.80386"
+       gradientTransform="matrix(0.87546079,0,0,1.1422556,-102.28246,-94)"
+       gradientUnits="userSpaceOnUse" />
+    <radialGradient
+       xlink:href="#skinGradient"
+       id="radialGradient36"
+       cx="294.65637"
+       cy="278.20282"
+       fx="231.91856"
+       fy="246.83392"
+       r="188.21341"
+       gradientTransform="scale(0.82721471,1.208876)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#nailGradient"
+       id="linearGradient36"
+       x1="106.17911"
+       y1="205.94083"
+       x2="308.77756"
+       y2="408.53931"
+       gradientTransform="scale(0.96330118,1.0380969)"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <!-- Background Elements / Shadows -->
+  <!-- Drop shadow specifically for the ankle area -->
+  <!-- Ankle and Leg base -->
+  <!-- Using a path to create a smooth transition from leg down to heel -->
+  <!-- TOES (Drawn from back to front, smallest to largest for layering) -->
+  <!-- Pinky Toe (Smallest, furthest right) -->
+  <!-- Ring Toe (4th toe) -->
+  <!-- Middle Toe (3rd toe) -->
+  <!-- Index Toe (2nd toe) -->
+  <!-- Big Toe (Largest, foreground) -->
+  <!-- Ankle Bone (Medial Malleolus) -->
+  <!-- Heel Details/Wrinkles -->
+  <path
+     d="m 162.63834,-607.72345 c -46.0454,95.73235 36.39924,950.2106 -34.9208,1013.72345 -76.15888,67.822 50,180 120,180 100,0 200,-80 220,-230 C 405.86377,274.74446 318.4687,-503.14001 330.25818,-606.21553 Z"
+     fill="url(#skinGradient)"
+     stroke="#c18554"
+     stroke-width="12"
+     stroke-linejoin="round"
+     id="path10"
+     style="fill:url(#radialGradient31)" />
+  <path
+     d="m 507.71754,286 c 40,0 60,30 50,70 -10,30 -50,30 -90,10 z"
+     fill="url(#skinGradient)"
+     stroke="#c18554"
+     stroke-width="10"
+     stroke-linejoin="round"
+     id="path11"
+     style="fill:url(#radialGradient32)" />
+  <path
+     d="m 527.71754,311 c 15,-5 25,5 20,20 -5,15 -25,10 -30,-5 z"
+     fill="url(#nailGradient)"
+     stroke="#d99f71"
+     stroke-width="4"
+     filter="url(#insetShadow)"
+     id="path12"
+     style="fill:url(#linearGradient32)" />
+  <path
+     d="m 487.71754,346 q 20,5 30,-5"
+     fill="none"
+     stroke="#d99f71"
+     stroke-width="5"
+     stroke-linecap="round"
+     id="path13" />
+  <path
+     d="m 437.71754,226 c 50,0 80,40 70,100 -10,50 -60,60 -110,30 z"
+     fill="url(#skinGradient)"
+     stroke="#c18554"
+     stroke-width="10"
+     stroke-linejoin="round"
+     id="path14"
+     style="fill:url(#radialGradient33)" />
+  <path
+     d="m 462.71754,256 c 20,-5 35,10 30,30 -5,20 -30,15 -40,-5 z"
+     fill="url(#nailGradient)"
+     stroke="#d99f71"
+     stroke-width="4"
+     filter="url(#insetShadow)"
+     id="path15"
+     style="fill:url(#linearGradient33)" />
+  <path
+     d="m 422.71754,326 q 25,10 40,-5"
+     fill="none"
+     stroke="#d99f71"
+     stroke-width="5"
+     stroke-linecap="round"
+     id="path16" />
+  <path
+     d="m 347.71754,186 c 60,-10 100,40 90,110 -10,70 -80,80 -130,40 z"
+     fill="url(#skinGradient)"
+     stroke="#c18554"
+     stroke-width="11"
+     stroke-linejoin="round"
+     id="path17"
+     style="fill:url(#radialGradient34)" />
+  <path
+     d="m 382.71754,221 c 25,-10 45,15 35,45 -10,25 -40,20 -50,-10 z"
+     fill="url(#nailGradient)"
+     stroke="#d99f71"
+     stroke-width="5"
+     filter="url(#insetShadow)"
+     id="path18"
+     style="fill:url(#linearGradient34)" />
+  <path
+     d="m 337.71754,316 q 30,15 50,-5"
+     fill="none"
+     stroke="#d99f71"
+     stroke-width="6"
+     stroke-linecap="round"
+     id="path19" />
+  <path
+     d="m 227.71754,146 c 70,-10 130,40 120,130 -10,80 -100,100 -160,50 z"
+     fill="url(#skinGradient)"
+     stroke="#c18554"
+     stroke-width="11"
+     stroke-linejoin="round"
+     id="path20"
+     style="fill:url(#radialGradient35)" />
+  <path
+     d="m 272.71754,186 c 35,-10 60,20 50,60 -10,35 -50,30 -65,-10 z"
+     fill="url(#nailGradient)"
+     stroke="#d99f71"
+     stroke-width="5"
+     filter="url(#insetShadow)"
+     id="path21"
+     style="fill:url(#linearGradient35)" />
+  <path
+     d="m 217.71754,306 q 40,20 65,-5"
+     fill="none"
+     stroke="#d99f71"
+     stroke-width="6"
+     stroke-linecap="round"
+     id="path22" />
+  <g
+     id="g36"
+     transform="rotate(-165.70186,177.75153,332.37365)">
+    <path
+       d="m 120,280 c 0,-100 130,-120 200,-40 60,70 70,190 -10,280 -90,90 -190,10 -170,-140 z"
+       fill="url(#skinGradient)"
+       stroke="#c18554"
+       stroke-width="12"
+       stroke-linejoin="round"
+       id="path23"
+       style="fill:url(#radialGradient36)" />
+    <path
+       d="m 170,250 c 60,-20 110,20 90,90 -20,60 -90,60 -120,-10 -20,-50 0,-70 30,-80 z"
+       fill="url(#nailGradient)"
+       stroke="#d99f71"
+       stroke-width="6"
+       filter="url(#insetShadow)"
+       id="path24"
+       style="fill:url(#linearGradient36)" />
+    <path
+       d="m 180,440 q 50,40 90,-10"
+       fill="none"
+       stroke="#d99f71"
+       stroke-width="8"
+       stroke-linecap="round"
+       id="path25" />
+    <path
+       d="m 210,470 q 40,30 70,-10"
+       fill="none"
+       stroke="#d99f71"
+       stroke-width="7"
+       stroke-linecap="round"
+       opacity="0.6"
+       id="path26" />
+  </g>
+  <path
+     d="m 148.7913,308.55267 c 31.12132,-5.60924 57.23988,23.42214 43.05448,51.68474"
+     fill="none"
+     stroke="#ffffff"
+     stroke-width="4"
+     stroke-linecap="round"
+     opacity="0.7"
+     id="path27" />
+  <path
+     d="m 147.71754,526 q 50,40 130,10"
+     fill="none"
+     stroke="#d99f71"
+     stroke-width="6"
+     stroke-linecap="round"
+     opacity="0.6"
+     id="path29" />
+  <path
+     d="m 177.71754,556 q 50,30 120,0"
+     fill="none"
+     stroke="#d99f71"
+     stroke-width="5"
+     stroke-linecap="round"
+     opacity="0.4"
+     id="path30" />
+  <!-- Bottom Shadow overlay to ground the shape -->
+</svg>
+<!-- SVG Definition Ends Here -->
+

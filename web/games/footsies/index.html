@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>
+</title>
+<style type="text/css">
+#game{height:500px;width:500px;}
+
+</style>
+</head>
+<body>
+
+<div style="" id="game"></div>
+
+<!-- <script type="module" src="/lib/html-extrapolator-001.js"></script> -->
+<script type="module">
+	import { tag, toHtmlString } from '/web-application-plug-ins/html-extrapolator-001.js';
+
+
+	const footsies = new Footsies({
+		selector: "#game",
+
+		width: 500,
+		height: 700,
+
+		theme: {
+			background: "rgba(255,105,180,.18)"
+		},
+
+		assets: {
+			player: 'f3-5.svg' // 'f3-4.svg'//"/imgs/games/footsies/foot.svg",
+			,opponent:  'f1-3.svg' // "/imgs/games/footsies/opponent.svg"
+		},
+
+		targetSide: "left",
+
+		score: {
+			base: 10,
+			comboWindow: 400,
+			comboIncrement: 1
+		},
+
+		explosions: {
+			poolSize: 48,
+			font: "'Baloo 2', cursive",
+			maxScale: 12
+		},
+
+		onScore:(data)=>{ /* Optional  score callback */
+			// tournament.scorePoints(data.value);
+			console.log(data);
+		}
+	});
+
+	const board = document.querySelector("#game");
+
+	board.addEventListener("footsies-score", e => {
+		console.log(
+			e.detail.score,
+			e.detail.value,
+			e.detail.combo
+		);
+	});
+
+	document.addEventListener("DOMContentLoaded", () => {
+		// console.log("DOM parsed and ready");
+		document.querySelector("#tronButton").addEventListener("click",()=>{footsies.setTheme("tron");});
+		
+		document.querySelector("#opponentSVGButton").onclick=()=>{
+			footsies.setPlayerAsset(
+				// "/imgs/games/footsies/foot-blue.svg"
+				"./imgs/games/footsies/foot-blue.svg"
+			);
+		};
+
+		document.querySelector("#playerSVGButton").onclick=()=>{
+			footsies.setOpponentAsset(
+				// "/imgs/games/footsies/opponent-blue.svg"
+				"./imgs/games/footsies/opponent-blue.svg"
+			);
+		};
+
+		document.getElementById("themeButton").onclick = () => footsies.nextTheme();
+
+		document.getElementById("sendMoveButton").addEventListener("click",()=>{
+			let ob={
+				state:{
+				score: footsies.score,
+
+				x: footsies.pointer.x,
+				y: footsies.pointer.y,
+
+				targetX: footsies.targetPos.x,
+				targetY: footsies.targetPos.y,
+
+				theme: footsies.currentTheme
+				}
+			};
+			// debugger;
+			footsies.requestMoveToServer(ob,(data)=>{ /*
+				data format:
+
+					{
+					  "success": true,
+					  "server": {
+						"game": "Footsies",
+						"serverTime": 1750000000.123,
+						"clientTime": 280606.79
+					  },
+					  "player": {
+						"score": 137,
+						"x": 221,
+						"y": 184,
+						"targetX": 315,
+						"targetY": 201,
+						"themeName": "tron"
+					  },
+					  "validation": {
+						"success": true,
+						"errors": []
+					  },
+					  "robot": {
+						"id": 3,
+						"name": "B.H. Baby",
+						"score": 170,
+						"gain": 33,
+						"success": true
+					  },
+					  "raw": {
+						"...": "complete validator and robot structures"
+					  }
+					}
+
+			*/
+			console.log(data);
+			footsies.showMessage(data);
+		});
+
+	});
+
+});
+
+
+</script>
+<button id="tronButton">tron</button>
+<button id="opponentSVGButton">ops</button>
+<button id="playerSVGButton">ps</button><button id="themeButton">
+	Theme
+</button>
+<button id="sendMoveButton">
+	Send Mock Move
+</button>
+</body>
+</html>
