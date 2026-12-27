@@ -337,6 +337,11 @@ export class Minesweeper{
 		this.placeMines();
 		this.calculateCounts();
 		this.renderBoard();
+		clearInterval(this.timerInterval);
+		this.timerInterval = null;
+		this.elapsedSeconds = 0;
+		this.hasStarted = false;
+		this.updateStats();
 	}
 	placeMines(){
 		let minesPlaced = 0;
