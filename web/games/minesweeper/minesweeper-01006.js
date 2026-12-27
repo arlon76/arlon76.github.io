@@ -395,6 +395,7 @@ export class Minesweeper{
 		this.boardElement.addEventListener('mouseleave', (e) => {this.clearHighlights();/*console.log(395+'.003 board mouse-leave clear');*/} );
 		// window.addEventListener('mouseup', () => {this.clearHighlights();console.log(396+'.002 window mouse-up clear');} );
 		// window.addEventListener('mouseleave', () => {this.clearHighlights();console.log(397+'.002 window mouse-leave clear');} );
+		this.boardElement.addEventListener('contextmenu', (e) => e.preventDefault());
 	}
 	handleMouseDown(e, r, c){
 		// console.log(485);
