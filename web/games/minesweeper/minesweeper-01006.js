@@ -414,6 +414,7 @@ export class Minesweeper{
 	handleClick(r, c){
 		// console.log(500);
 		if (this.isGameOver || this.boardState[r][c].isRevealed || this.boardState[r][c].isFlagged) return;
+		this.startTimer();
 		// console.log(503);
 		this.boardState[r][c].isRevealed = true;
 		const cellEl = this.getCellElement(r, c);
@@ -435,11 +436,11 @@ export class Minesweeper{
 	}
 	handleRightClick(r, c){
 		if (this.isGameOver || this.boardState[r][c].isRevealed) return;
-		
 		this.boardState[r][c].isFlagged = !this.boardState[r][c].isFlagged;
 		const cellEl = this.getCellElement(r, c);
 		cellEl.classList.toggle('flagged');
 		cellEl.textContent = this.boardState[r][c].isFlagged ? '' : '';
+		this.updateStats();
 	}
 	attemptChord(r, c){
 		const cell = this.boardState[r][c];
@@ -463,6 +464,8 @@ export class Minesweeper{
 	}
 	gameOver(win, r, c){
 		this.isGameOver = true;
+		this.stopTimer();
+		this.updateStats();
 		alert(win ? 'You Win!' : 'Game Over! You clicked a mine.');
 		// Reveal all mines
 		for (let r = 0; r < Minesweeper.ROWS; r++){
@@ -498,7 +501,6 @@ export class Minesweeper{
 		}
 		if (unrevealedSafeCells === 0) this.gameOver(true, r, c);
 	}
-
 	highlightNeighbors(r, c, active){
 		const cell = this.boardState[r][c];
 		if (!cell || !cell.isRevealed || cell.count === 0) return;
@@ -511,11 +513,39 @@ export class Minesweeper{
 			}
 		});
 	}
-
 	clearHighlights(){
 		this.boardElement.querySelectorAll('.chord-highlight').forEach(el => {
 			el.classList.remove('chord-highlight');
 		});
 	}
-	
+	startTimer(){
+		if (this.hasStarted) return;
+		this.hasStarted = true;
+		this.timerInterval = setInterval(() => {
+			if (this.isGameOver){
+				this.stopTimer();
+				return;
+			}
+			this.elapsedSeconds++;
+			this.updateStats();
+		}, 1000);
+	}
+	stopTimer(){
+		clearInterval(this.timerInterval);
+		this.timerInterval = null;
+	}
+	updateStats(){
+		const statsEl = document.getElementById('minesweeper-game-play-stats');
+		if (!statsEl) return;
+
+		let flagged = 0;
+		for (let r = 0; r < Minesweeper.ROWS; r++){
+			for (let c = 0; c < Minesweeper.COLS; c++){
+				if (this.boardState[r][c].isFlagged) flagged++;
+			}
+		}
+
+		const remaining = Minesweeper.MINES - flagged;
+		statsEl.textContent = `💣 ${flagged}/${Minesweeper.MINES} (${remaining} left)  |  ⏱ ${this.elapsedSeconds}s`;
+	}
 };
