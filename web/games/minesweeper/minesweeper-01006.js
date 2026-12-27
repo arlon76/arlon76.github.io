@@ -391,8 +391,8 @@ export class Minesweeper{
 				this.boardElement.appendChild(cell);
 			}
 		}
-		this.boardElement.addEventListener('mouseup', (e) => {this.clearHighlights();console.log(394+'.003 board mouse-up clear');} );
-		this.boardElement.addEventListener('mouseleave', (e) => {this.clearHighlights();console.log(395+'.003 board mouse-leave clear');} );
+		this.boardElement.addEventListener('mouseup', (e) => {this.clearHighlights();/*console.log(394+'.003 board mouse-up clear');*/} );
+		this.boardElement.addEventListener('mouseleave', (e) => {this.clearHighlights();/*console.log(395+'.003 board mouse-leave clear');*/} );
 		// window.addEventListener('mouseup', () => {this.clearHighlights();console.log(396+'.002 window mouse-up clear');} );
 		// window.addEventListener('mouseleave', () => {this.clearHighlights();console.log(397+'.002 window mouse-leave clear');} );
 	}
