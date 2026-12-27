@@ -419,7 +419,7 @@ export class Minesweeper{
 		cellEl.classList.add('revealed');
 		// console.log(508);
 		if (this.boardState[r][c].isMine){
-			this.gameOver(false);
+			this.gameOver(false, r, c);
 			return;
 		}
 		if (this.boardState[r][c].count > 0){
@@ -430,7 +430,7 @@ export class Minesweeper{
 				this.handleClick(nr, nc);
 			});
 		}
-		this.checkWin();
+		this.checkWin(r, c);
 	}
 	handleRightClick(r, c){
 		if (this.isGameOver || this.boardState[r][c].isRevealed) return;
@@ -460,7 +460,7 @@ export class Minesweeper{
 	getCellElement(r, c){
 		return this.boardElement.querySelector(`[data-row="${r}"][data-col="${c}"]`);
 	}
-	gameOver(win){
+	gameOver(win, r, c){
 		this.isGameOver = true;
 		alert(win ? 'You Win!' : 'Game Over! You clicked a mine.');
 		// Reveal all mines
@@ -486,7 +486,7 @@ export class Minesweeper{
 			}
 		}
 	}
-	checkWin(){
+	checkWin(r, c){
 		let unrevealedSafeCells = 0;
 		for (let r = 0; r < Minesweeper.ROWS; r++){
 			for (let c = 0; c < Minesweeper.COLS; c++){
@@ -495,7 +495,7 @@ export class Minesweeper{
 				}
 			}
 		}
-		if (unrevealedSafeCells === 0) this.gameOver(true);
+		if (unrevealedSafeCells === 0) this.gameOver(true, r, c);
 	}
 
 	highlightNeighbors(r, c, active){
