@@ -1,5 +1,7 @@
 /**
 To Do: hold mouse button right show affected clears
+drag-clicks don't work I noticed, like if you move the mouse at all while clicking it doesn't register as a click
+chord-click on a flag bombs you - that's wrong it should do show neighbors I'm pretty sure
 */
 'use strict';
 import { tag, toHtmlString } from '/web-application-plug-ins/html-extrapolator-001.js';
