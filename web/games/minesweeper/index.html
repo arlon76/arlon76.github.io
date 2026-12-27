@@ -70,17 +70,17 @@ To Do: hold mouse button right show affected clears
 					console.log(data);
 				} */
 			});
-			function resetter(){
-				tag.div({to:where,},tag.button({onclick:'one_minesweeper.startGame();resetter();return false;'},'Restart Game'));
-				const themeSwitcher=tag.button({to:where,onclick:'doReTheme();return false;'},'Retheme');
+			function put_controls(){
+				const gameResetter=tag.div({to:where,},tag.button({onclick:'one_minesweeper.startGame();return false;',style:'width: max-content; white-space: nowrap; flex-shrink: 0;'},'Restart Game'));
+				const themeSwitcher=tag.button({to:where,onclick:'doReTheme();return false;',style:'width: max-content; white-space: nowrap; flex-shrink: 0;'},'Retheme');
+				tag.span({id:'minesweeper-game-play-stats',to:where,style:'color:lime;background-color:gray;font-family:arial;font-weight:bold;'},'')
 			}
 			window.one_minesweeper=one_minesweeper;
-			window.resetter=resetter;
 
 			document.addEventListener("DOMContentLoaded", (event) => {
 				// console.log("The DOM is fully parsed and loaded!");
 				// Other DOM manipulation here
-				resetter();
+				put_controls();
 			});
 
 			function doReTheme(){
