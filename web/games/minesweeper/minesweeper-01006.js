@@ -480,20 +480,18 @@ export class Minesweeper{
 		if (unrevealedSafeCells === 0) this.gameOver(true);
 	}
 
-	highlightNeighbors(r, c, active) {
-		const cell = this.boardState[r][c];
-		if (!cell || !cell.isRevealed || cell.count === 0) return;
-
-		this.getNeighbors(r, c).forEach(([nr, nc]) => {
+	highlightNeighbors(neighbors){
+		neighbors.forEach(([nr, nc]) => {
 			const neighbor = this.boardState[nr][nc];
-			if (!neighbor.isRevealed && !neighbor.isFlagged) {
-				neighbor.el.classList.toggle('chord-highlight', active);
+			if (!neighbor.isRevealed && !neighbor.isFlagged){
+				const el = this.boardElement.children[nr * Minesweeper.COLS + nc];
+				if (el) el.classList.add('chord-highlight');
 			}
 		});
 	}
 
-	clearAllHighlights() {
-		document.querySelectorAll('.chord-highlight').forEach(el => {
+	clearHighlights(){
+		this.boardElement.querySelectorAll('.chord-highlight').forEach(el => {
 			el.classList.remove('chord-highlight');
 		});
 	}
