@@ -18,6 +18,7 @@ export class Minesweeper{
 		;
 		style.textContent=css;
 		document.head.appendChild(style);
+		Minesweeper.cssInjected=true;
 	}
 	static themes = {
 		bubblegum:{
@@ -37,8 +38,8 @@ export class Minesweeper{
 						`/* backtick */
 				})
 				,matrixRainContainer = tag.div({id:'themer-minesweeper'
-					,to:theThis.stage,
-					class:"minesweeper-matrix-rain"
+					,to:theThis.stage
+					,class:"minesweeper-matrix-rain"
 					,style:`
 								position: absolute;
 								width:100%;
@@ -53,8 +54,8 @@ export class Minesweeper{
 					matrixTimer=setInterval(()=>{
 						// console.log(402);
 						const d=tag.div({
-							to:matrixRain,
-							class:"matrix-drop"
+							to:matrixRain
+							,class:"matrix-drop"
 						}
 						,String.fromCharCode(0x30A0+Math.random()*96|0));
 						d.style.left=Math.random()*100+"%";
@@ -243,18 +244,15 @@ export class Minesweeper{
 		if(temp!=null)this.cfg.onScore=temp;
 		this.root=document.querySelector(this.cfg.selector);
 		if(!this.root)throw "Minesweeper: selector not found.";
-		if(!Minesweeper.cssInjected){
-			Minesweeper.injectCSS();
-			Minesweeper.cssInjected=true;
-		}
+		if(!Minesweeper.cssInjected)Minesweeper.injectCSS();
 		this.pointer={
-			x:0,
-			y:0,
-			lastX:0,
-			lastY:0,
-			vx:0,
-			vy:0,
-			down:false
+			x:0
+			,y:0
+			,lastX:0
+			,lastY:0
+			,vx:0
+			,vy:0
+			,down:false
 		};
 		this.score=0;
 		this.combo=0;
@@ -328,10 +326,10 @@ export class Minesweeper{
 	startGame(){
 		this.root.innerHTML="";
 		this.boardState = Array(Minesweeper.ROWS).fill(null).map(() => Array(Minesweeper.COLS).fill(null).map(() => ({
-				isMine: false,
-				isRevealed: false,
-				isFlagged: false,
-				count: 0
+				isMine: false
+				,isRevealed: false
+				,isFlagged: false
+				,count: 0
 			}))
 		);
 		this.isGameOver = false;
