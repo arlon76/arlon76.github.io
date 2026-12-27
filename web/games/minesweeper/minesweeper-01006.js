@@ -391,6 +391,8 @@ export class Minesweeper{
 				this.boardElement.appendChild(cell);
 			}
 		}
+		this.boardElement.addEventListener('mouseup', (e) => {this.clearHighlights();console.log(394+'.001 board clear');} );
+		// window.addEventListener('mouseup', () => this.clearHighlights() );
 	}
 	handleMouseDown(e, r, c){
 		// console.log(485);
@@ -404,7 +406,7 @@ export class Minesweeper{
 	handleMouseUp(e){
 		if (e.button === 0) this.leftPressed = false;
 		if (e.button === 2) this.rightPressed = false;
-		this.clearHighlights();
+		// this.clearHighlights(); // not sufficient here
 	}
 	handleClick(r, c){
 		// console.log(500);
