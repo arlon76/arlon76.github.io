@@ -288,6 +288,7 @@ export class Minesweeper{
 		// Start game on load
 		this.startGame(); // Minesweeper
 		// console.log(Minesweeper.ROWS);
+		
 	}
 	buildDOM(){
 		this.setTheme(
@@ -437,14 +438,11 @@ export class Minesweeper{
 	attemptChord(r, c){
 		const cell = this.boardState[r][c];
 		if (!cell.isRevealed || cell.count === 0) return;
-		
 		let flagCount = 0;
 		const neighbors = this.getNeighbors(r, c);
-		
 		neighbors.forEach(([nr, nc]) => {
 			if (this.boardState[nr][nc].isFlagged) flagCount++;
 		});
-		
 		if (flagCount === cell.count){
 			neighbors.forEach(([nr, nc]) => {
 				if (!this.boardState[nr][nc].isFlagged && !this.boardState[nr][nc].isRevealed){
@@ -452,6 +450,7 @@ export class Minesweeper{
 				}
 			});
 		}
+		else this.highlightNeighbors(r, c, true);
 	}
 	getCellElement(r, c){
 		return this.boardElement.querySelector(`[data-row="${r}"][data-col="${c}"]`);
@@ -480,4 +479,23 @@ export class Minesweeper{
 		}
 		if (unrevealedSafeCells === 0) this.gameOver(true);
 	}
+
+	highlightNeighbors(r, c, active) {
+		const cell = this.boardState[r][c];
+		if (!cell || !cell.isRevealed || cell.count === 0) return;
+
+		this.getNeighbors(r, c).forEach(([nr, nc]) => {
+			const neighbor = this.boardState[nr][nc];
+			if (!neighbor.isRevealed && !neighbor.isFlagged) {
+				neighbor.el.classList.toggle('chord-highlight', active);
+			}
+		});
+	}
+
+	clearAllHighlights() {
+		document.querySelectorAll('.chord-highlight').forEach(el => {
+			el.classList.remove('chord-highlight');
+		});
+	}
+	
 };

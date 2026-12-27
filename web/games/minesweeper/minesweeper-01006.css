@@ -372,3 +372,8 @@
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+.cell.chord-highlight {
+	background-color: #bdbdbd; /* Match revealed/pressed tile background */
+	border-style: inset;       /* Or flatten 3D bevel border */
+	transform: scale(0.96);    /* Subtle press effect if theme is flat/modern */
+}
