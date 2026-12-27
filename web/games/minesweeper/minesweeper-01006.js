@@ -472,6 +472,19 @@ export class Minesweeper{
 				}
 			}
 		}
+		this.revealAllMines(win ?[-1,-1]:[r,c]); // Marks (r, c) with 💥 and all other unflagged mines with 💣
+	}
+	revealAllMines([explodedRow = -1, explodedCol = -1]){
+		for (let r = 0; r < Minesweeper.ROWS; r++){
+			for (let c = 0; c < Minesweeper.COLS; c++){
+				const cell = this.boardState[r][c];
+				if (cell.isMine && !cell.isFlagged){
+					const el = this.boardElement.children[r * Minesweeper.COLS + c];
+					el.classList.add('revealed');
+					el.textContent = (r === explodedRow && c === explodedCol) ? '💥' : '💣';
+				}
+			}
+		}
 	}
 	checkWin(){
 		let unrevealedSafeCells = 0;
