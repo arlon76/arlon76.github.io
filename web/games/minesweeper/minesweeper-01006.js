@@ -9,10 +9,11 @@ export class Minesweeper{
 	static 	 MINES = 99;
 	static cssInjected = false;
 	static injectCSS(){
-		const css = `
-			@import url(./minesweeper-01006.css);
-		`;
-		const style=document.createElement("style");
+		const 	 css = `
+						@import url(./minesweeper-01006.css);
+					`/* backtick */
+					,style=document.createElement("style")
+		;
 		style.textContent=css;
 		document.head.appendChild(style);
 	}
@@ -70,62 +71,61 @@ export class Minesweeper{
 			className:"theme-tron4"
 			,special:{callback:function(theThis){
 			
-			
-			console.log(415);
-			
-	const matrixRain = tag.div({id:'themer-minesweeper'
-		,to:theThis.stage,
-		class:"minesweeper-matrix-rain",style:`
-					position: absolute;
-					width:100%;
-					height: 100%;
+				// console.log(415);
+				const matrixRain = tag.div({id:'themer-minesweeper'
+					,to:theThis.stage,
+					class:"minesweeper-matrix-rain",style:`
+								position: absolute;
+								width:100%;
+								height: 100%;
 
-					`
-	},tag.canvas({id:'matrix-canvas',style:`
-					position: relative;
-					top: 0;
-					left: 0;
-					width: 100%;
-					height: 100%;
-					z-index: -1;
+								`/* backtick */
+					},tag.canvas({id:'matrix-canvas',style:`
+									position: relative;
+									top: 0;
+									left: 0;
+									width: 100%;
+									height: 100%;
+									z-index: -1;
 
-					`}));
-	/* <canvas id="matrix-canvas"></canvas> */
-			
-						// Matrix Rain Module
-				let MatrixRainInterval;
-				const MatrixRain = (canvasId) => {
-					const canvas = document.getElementById(canvasId);
-					const ctx = canvas.getContext('2d');
-					canvas.width = window.innerWidth;
-					canvas.height = window.innerHeight;
-					const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
-					const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-					const nums = '0123456789';
-					const alphabet = katakana + latin + nums;
-					const fontSize = 16;
-					const columns = canvas.width / fontSize;
-					const rainDrops = Array.from({ length: columns }).map(() => 1);
-					const draw = () => {
-						ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-						ctx.fillRect(0, 0, canvas.width, canvas.height);
-						ctx.fillStyle = '#0F0';
-						ctx.font = fontSize + 'px monospace';
-						for (let i = 0; i < rainDrops.length; i++){
-							const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
-							ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
-							if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975){
-								rainDrops[i] = 0;
-							}
-							rainDrops[i]++;
-						}
+									`}));
+					/* <canvas id="matrix-canvas"></canvas> */
+
+							// Matrix Rain Module
+					let MatrixRainInterval;
+					const MatrixRain = (canvasId) => {
+						const 	 canvas = document.getElementById(canvasId)
+									,ctx = canvas.getContext('2d')
+						;
+						canvas.width = window.innerWidth;
+						canvas.height = window.innerHeight;
+						const 	 katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン'
+									,latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+									,nums = '0123456789'
+									,alphabet = katakana + latin + nums
+									,fontSize = 16
+									,columns = canvas.width / fontSize
+									,rainDrops = Array.from({ length: columns }).map(() => 1)
+									,draw = () => {
+										ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+										ctx.fillRect(0, 0, canvas.width, canvas.height);
+										ctx.fillStyle = '#0F0';
+										ctx.font = fontSize + 'px monospace';
+										for (let i = 0; i < rainDrops.length; i++){
+											const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+											ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+											if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975){
+												rainDrops[i] = 0;
+											}
+											rainDrops[i]++;
+										}
+									}
+						;
+						MatrixRainInterval = setInterval(draw, 30);
 					};
-					MatrixRainInterval = setInterval(draw, 30);
-				};
-
-				MatrixRain('matrix-canvas'); 
-
-			}}
+					MatrixRain('matrix-canvas'); 
+				}
+			}
 		}
 		,red:{
 			className:"theme-red"
@@ -206,8 +206,9 @@ export class Minesweeper{
 			});
 	}
 	setTheme(name){
-		const theme = Minesweeper.themes[name];
-		const special=theme?.special;
+		const 	 theme = Minesweeper.themes[name]
+					,special=theme?.special
+		;
 		if(!theme)return;
 		Object.values(
 			Minesweeper.themes
@@ -339,8 +340,8 @@ export class Minesweeper{
 	placeMines(){
 		let minesPlaced = 0;
 		while (minesPlaced < Minesweeper.MINES){
-			const r = Math.floor(Math.random() * Minesweeper.ROWS);
-			const c = Math.floor(Math.random() * Minesweeper.COLS);
+			const 	 r = Math.floor(Math.random() * Minesweeper.ROWS)
+						,c = Math.floor(Math.random() * Minesweeper.COLS);
 			if (!this.boardState[r][c].isMine){
 				this.boardState[r][c].isMine = true;
 				minesPlaced++;
