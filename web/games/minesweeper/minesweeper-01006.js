@@ -4,10 +4,9 @@ To Do: hold mouse button right show affected clears
 'use strict';
 import { tag, toHtmlString } from '/web-application-plug-ins/html-extrapolator-001.js';
 export class Minesweeper{
-	static 	 COLS = 30
-				,ROWS = 16
-				,MINES = 99
-	;
+	static 	 COLS = 30;
+	static 	 ROWS = 16;
+	static 	 MINES = 99;
 	static cssInjected = false;
 	static injectCSS(){
 		const css = `
