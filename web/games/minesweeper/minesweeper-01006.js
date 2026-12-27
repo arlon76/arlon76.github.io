@@ -391,10 +391,10 @@ export class Minesweeper{
 				this.boardElement.appendChild(cell);
 			}
 		}
-		this.boardElement.addEventListener('mouseup', (e) => {this.clearHighlights();console.log(394+'.001 board mouse-up clear');} );
-		this.boardElement.addEventListener('mouseleave', (e) => {this.clearHighlights();console.log(395+'.002 board mouse-leave clear');} );
-		window.addEventListener('mouseup', () => {this.clearHighlights();console.log(396+'.003 window mouse-up clear');} );
-		window.addEventListener('mouseleave', () => {this.clearHighlights();console.log(397+'.004 window mouse-leave clear');} );
+		this.boardElement.addEventListener('mouseup', (e) => {this.clearHighlights();console.log(394+'.002 board mouse-up clear');} );
+		this.boardElement.addEventListener('mouseleave', (e) => {this.clearHighlights();console.log(395+'.003 board mouse-leave clear');} );
+		window.addEventListener('mouseup', () => {this.clearHighlights();console.log(396+'.004 window mouse-up clear');} );
+		window.addEventListener('mouseleave', () => {this.clearHighlights();console.log(397+'.005 window mouse-leave clear');} );
 	}
 	handleMouseDown(e, r, c){
 		// console.log(485);
