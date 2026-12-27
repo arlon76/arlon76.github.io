@@ -404,7 +404,7 @@ export class Minesweeper{
 	handleMouseUp(e){
 		if (e.button === 0) this.leftPressed = false;
 		if (e.button === 2) this.rightPressed = false;
-		clearHighlights();
+		this.clearHighlights();
 	}
 	handleClick(r, c){
 		// console.log(500);
